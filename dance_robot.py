@@ -5,6 +5,17 @@ import math
 
 from scipy.spatial.transform import Rotation as R
 
+make_png_frames = True # False to make a mp4
+num_frames = 1 # 0 for all poses file
+
+fbx_file = "models/ybot.fbx" # The EDGE robot
+fbx_file = "models/ynat.fbx" # The Nate model that does not work
+fbx_file = "models/minecraftDefault.fbx" # Steve from minecraft
+
+#background image
+image_path = 'backgrounds/Background.jpg'  # Replace with your image path
+image_path = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
+
 # Electronic music attribution: https://www.bensound.com
 # Pop Dance:
 # Music by https://www.bensound.com
@@ -13,13 +24,12 @@ from scipy.spatial.transform import Rotation as R
 # Music I use: https://www.bensound.com
 # License code: 9DXQELJ45PG8XBQN
 
+# Commands to make this project work:
 # cd ~/projects/paperDoll/EDGE/EDGE
 # ffmpeg -i ~/Downloads/house.mp3  custom_music/house.wav
 # python test.py --music_dir custom_music/ --save_motions
 # python dance_robot.py # needs ybot.fbx and SMPL_DanceMoves.pkl
 # ffmpeg -i ../../projects/paperDoll/EDGE/StrawberryMafia-NotLockedp.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest RobotButt.mkv
-make_png_frames = False # False to make a mp4
-num_frames = 0 # 0 for all poses file
 
 # Clear all existing meshes and armatures
 bpy.ops.object.select_all(action='DESELECT')
@@ -31,40 +41,22 @@ bpy.ops.object.delete()
 bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
 
 # Load the FBX model
-bpy.ops.import_scene.fbx(filepath="ybot.fbx")
+bpy.ops.import_scene.fbx(filepath=fbx_file)
 
-def set_pose_from_rodrigues(armature, bone_name, rodrigues, rodrigues_reference=None, frame=1):
-    
-    if bone_name == 'm_avg_Pelvis':
-        #print("Pelvis:", rodrigues[0], rodrigues[1], rodrigues[2])
-        #rodrigues[0] -= 1.6 # Pitch
-        #rodrigues[1] += 0 # Yaw
-        #rodrigues[2] += 0 # Roll?
-        #print("New:", rodrigues[0], rodrigues[1], rodrigues[2])
-        pass
+# Set pose from the smpl file's poses
+def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
     rod = mathutils.Vector((rodrigues[0], rodrigues[1], rodrigues[2]))
     angle_rad = rod.length
     axis = rod.normalized()
 
+    if not bone_name in armature.pose.bones:
+        print("No Bone:",bone_name)
+        return
     pbone = armature.pose.bones[bone_name]
     pbone.rotation_mode = 'QUATERNION'
     quat = mathutils.Quaternion(axis, angle_rad)
 
-    if rodrigues_reference is None:
-        pbone.rotation_quaternion = quat
-    else:
-        # SMPL-X is adding the reference rodrigues rotation to the
-        # relaxed hand rodrigues rotation, so we have to do the same here.
-        # This means that pose values for relaxed hand model cannot be
-        # interpreted as rotations in the local joint coordinate system of the relaxed hand.
-        # https://github.com/vchoutas/smplx/blob/f4206853a4746139f61bdcf58571f2cea0cbebad/smplx/body_models.py#L1190
-        #   full_pose += self.pose_mean
-        rod_reference = Vector((rodrigues_reference[0], rodrigues_reference[1], rodrigues_reference[2]))
-        rod_result = rod + rod_reference
-        angle_rad_result = rod_result.length
-        axis_result = rod_result.normalized()
-        quat_result = Quaternion(axis_result, angle_rad_result)
-        pbone.rotation_quaternion = quat_result
+    pbone.rotation_quaternion = quat
 
     if bone_name == 'm_avg_Pelvis':
         #correction_quaternion = mathutils.Quaternion((0, .1, .1, 0))
@@ -76,7 +68,7 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, rodrigues_reference=
 
     pbone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
 
-    # SPH: Since I rotated him 90deg his translations gotta move to, but too much math for me.
+    # SPH: Since I rotated him 90deg his translations gotta move to, but too much math for me at the moment; TODO
     if bone_name == 'm_avg_Pelvis' and False:  
         pbone.location = trans_array[frame-1]
         pbone.keyframe_insert('location', frame=frame)
@@ -84,14 +76,14 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, rodrigues_reference=
     return
 
 from SmplObject import SmplObjects
-smplObjects = SmplObjects(".")
+smplObjects = SmplObjects("dances")
 
 bone_names = smplObjects.joints
 print("bone_names:", bone_names)
 poses_array = smplObjects.files['SMPL_DanceMoves.pkl']['smpl_poses']
 trans_array = smplObjects.files['SMPL_DanceMoves.pkl']['smpl_trans']
 
-armature = bpy.data.objects['smpl']  # Name of robot armature
+armature = bpy.data.objects['smpl']  # Name of robot  #BOT!! smpl nate=Armature
 if (num_frames == 0 or num_frames > poses_array.shape[0]):
     num_frames = poses_array.shape[0]
 print("num_frames",num_frames)
@@ -108,9 +100,8 @@ for frame, pose_row in enumerate(poses_array[:num_frames], start=1):
 
 
 
-
 # Point Camera at the robot?
-character = bpy.data.objects["smpl"]
+character = bpy.data.objects["smpl"] #BOT!! smpl nate="Nathan"
 camera = bpy.data.objects["Camera"]
 
 # Set the camera location to be some distance away from the character, e.g., 10 units along the Z-axis
@@ -139,7 +130,6 @@ camera.rotation_euler.x += radians(5)
 ### Background Image
 
 # Load image
-image_path = './Background.jpg'  # Replace with your image path
 img = bpy.data.images.load(image_path)
 
 # Set environment texture
@@ -185,7 +175,7 @@ bpy.context.view_layer.update()
 
 
 
-
+### RENDER
 
 bpy.context.scene.frame_start = 1
 bpy.context.scene.frame_end = num_frames
