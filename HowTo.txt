@@ -1,0 +1,49 @@
+
+# I seem to have used internet sites that download you-tube movies for me 
+# then stripped the mp3 songs out:
+ffmpeg -i ~/Downloads/Loving\ Caliber\ -\ I\ Am\ Falling\ For\ You.mp4 -q:a 0 -map a music/LovingCaliber-IAmFallingForYou.mp3
+
+
+
+#First do stuff with the EDGE project
+cd EDGE
+
+rm EDGE/custom_music/* 
+ffmpeg -i ../music/LovingCaliber-IAmFallingForYou.mp3 custom_music/LovingCaliber-IAmFallingForYou.wav
+
+# I needed 15GB swap:
+sudo swapon /swapfile
+
+# Generate dances:
+python test.py --music_dir custom_music/ --save_motions
+
+# Preview the stickman dancing:
+see renders/test_LovingCaliber-IAmFallingForYou.mp4
+
+# Take the output:
+cp eval/motions/test_LovingCaliber-IAmFallingForYou.pkl ../dances 
+
+# Back to top level directory #
+cd ..
+
+
+
+# Set up the variables in the python script
+# fbx_file = "models/minecraftDefault.fbx" # Steve from minecraft
+# pkl_file = 'test_LovingCaliber-IAmFallingForYou.pkl' # do not include directory
+#   the pkl file will be loaded from the 'dances' directory currently hardcoded
+#   on line 110 of dance_robot.py
+# image_path = 'backgrounds/MineCraftBackgound.jpg' # Background image
+
+# Test a render
+# set make_png_frames = True
+# set num_frames = 1
+python dance_robot.py && gwenview png_frames/frame_0001.png
+
+# Render the movie and get notified when it's done
+# set make_png_frames = False
+# set num_frames = 0
+python dance_robot.py && gwenview png_frames/frame_0001.png
+
+# Add music back to the video:
+ffmpeg -i music/LovingCaliber-IAmFallingForYou.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest AmeliaSkinMusic.mkv
