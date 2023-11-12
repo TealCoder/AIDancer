@@ -5,8 +5,8 @@ import math
 
 from scipy.spatial.transform import Rotation as R
 
-make_png_frames = True # False to make a mp4
-num_frames = 1 # 0 for all poses file
+make_png_frames = False # False to make a mp4
+num_frames = 0 # 0 for all poses file
 
 fbx_file = "models/ybot.fbx" # The EDGE robot
 fbx_file = "models/ynat.fbx" # The Nate model that does not work
@@ -43,6 +43,23 @@ bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
 # Load the FBX model
 bpy.ops.import_scene.fbx(filepath=fbx_file)
 
+# Attempts with offset math:
+rotation_matrix = np.array([
+    [0, 0, 1],
+    [0, 1, 0],
+    [-1, 0, 0]
+]) #hmm, that one wasn't right.
+rotation_matrix = np.array([
+    [0, 0, -1],
+    [0, 1, 0],
+    [1, 0, 0]
+]) #still wrong
+rotation_matrix = np.array([
+    [1, 0, 0],
+    [0, 0, -1],
+    [0, 1, 0]
+])
+
 # Set pose from the smpl file's poses
 def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
     rod = mathutils.Vector((rodrigues[0], rodrigues[1], rodrigues[2]))
@@ -69,8 +86,9 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
     pbone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
 
     # SPH: Since I rotated him 90deg his translations gotta move to, but too much math for me at the moment; TODO
-    if bone_name == 'm_avg_Pelvis' and False:  
-        pbone.location = trans_array[frame-1]
+    if bone_name == 'm_avg_Pelvis':  
+        trans_array[frame-1][2] -= 1.9 # Needed for original Johan dance.
+        pbone.location = trans_array[frame-1].dot(rotation_matrix);
         pbone.keyframe_insert('location', frame=frame)
 
     return
