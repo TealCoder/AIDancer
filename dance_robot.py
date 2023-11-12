@@ -12,6 +12,9 @@ fbx_file = "models/ybot.fbx" # The EDGE robot
 fbx_file = "models/ynat.fbx" # The Nate model that does not work
 fbx_file = "models/minecraftDefault.fbx" # Steve from minecraft
 
+# Dance moves 
+pkl_file = 'test_LovingCaliber-IAmFallingForYou.pkl'
+
 #background image
 image_path = 'backgrounds/Background.jpg'  # Replace with your image path
 image_path = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
@@ -42,6 +45,16 @@ bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
 
 # Load the FBX model
 bpy.ops.import_scene.fbx(filepath=fbx_file)
+
+
+
+
+
+
+
+
+
+
 
 # Attempts with offset math:
 rotation_matrix = np.array([
@@ -98,8 +111,8 @@ smplObjects = SmplObjects("dances")
 
 bone_names = smplObjects.joints
 print("bone_names:", bone_names)
-poses_array = smplObjects.files['SMPL_DanceMoves.pkl']['smpl_poses']
-trans_array = smplObjects.files['SMPL_DanceMoves.pkl']['smpl_trans']
+poses_array = smplObjects.files[pkl_file]['smpl_poses']
+trans_array = smplObjects.files[pkl_file]['smpl_trans']
 
 armature = bpy.data.objects['smpl']  # Name of robot  #BOT!! smpl nate=Armature
 if (num_frames == 0 or num_frames > poses_array.shape[0]):
