@@ -5,15 +5,30 @@ import math
 
 from scipy.spatial.transform import Rotation as R
 
-make_png_frames = False # False to make a mp4
-num_frames = 0 # 0 for all poses file
+# TODO: 
+#  Make the minecraft textures nicer
+# Maybe do:
+#  Make the Background nicer
+#  Execute Homer simpson and other minecraft things
+#  Copy this script and animate multiple people
+#     could we just export the animations and line them up next to eachother
+#     ( Not for the SMPL guy)
+#  Get all these variables fixed
+#  Does the stick man really have a way to glue his feet to the floor?
+
+make_png_frames = True # False to make a mp4
+num_frames = 1 # 0 for all poses file
 
 fbx_file = "models/ybot.fbx" # The EDGE robot
-fbx_file = "models/ynat.fbx" # The Nate model that does not work
-fbx_file = "models/minecraftDefault.fbx" # Steve from minecraft
+fbx_file = "models/ynat.fbx" # The Nate model that needs rerigging
+fbx_file = "models/SMPL_Man.fbx"
+fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
+
+model_name = 'Armature' # SMPL guy
+model_name = 'smpl' # Robot, Minecraft
 
 # Dance moves 
-pkl_file = 'test_LovingCaliber-IAmFallingForYou.pkl'
+pkl_file = 'test_StrawberryMafia-NotLockedp.pkl'
 
 #background image
 image_path = 'backgrounds/Background.jpg'  # Replace with your image path
@@ -53,25 +68,39 @@ bpy.ops.import_scene.fbx(filepath=fbx_file)
 
 
 
-
-
-
 # Attempts with offset math:
-rotation_matrix = np.array([
+rotation_matrix1 = np.array([
     [0, 0, 1],
     [0, 1, 0],
     [-1, 0, 0]
 ]) #hmm, that one wasn't right.
-rotation_matrix = np.array([
+rotation_matrix2 = np.array([
     [0, 0, -1],
     [0, 1, 0],
     [1, 0, 0]
 ]) #still wrong
-rotation_matrix = np.array([
+rotation_matrix3 = np.array([
     [1, 0, 0],
     [0, 0, -1],
     [0, 1, 0]
+]) # good!
+rotation_matrix4 = np.array([[
+  1 , 0,  0],[
+  0 , 0 , 1],[
+  0, -1 , 0],
 ])
+rotation_matrix5 = np.array([[
+  0, -1,  0],[
+  1,  0 , 0],[
+  0 , 0,  1]
+])
+rotation_matrix6 = np.array([[
+  0 , 1 , 0],[
+ -1 , 0 , 0],[
+  0  ,0 , 1]
+])
+
+
 
 # Set pose from the smpl file's poses
 def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
@@ -79,6 +108,7 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
     angle_rad = rod.length
     axis = rod.normalized()
 
+    # Apply the rotation to the bone
     if not bone_name in armature.pose.bones:
         print("No Bone:",bone_name)
         return
@@ -88,6 +118,7 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
 
     pbone.rotation_quaternion = quat
 
+    # The EDGE dancer stands on the wrong axis; rotate him to the correct one:
     if bone_name == 'm_avg_Pelvis':
         #correction_quaternion = mathutils.Quaternion((0, .1, .1, 0))
         angle = math.radians(90)
@@ -98,12 +129,21 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
 
     pbone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
 
-    # SPH: Since I rotated him 90deg his translations gotta move to, but too much math for me at the moment; TODO
-    if bone_name == 'm_avg_Pelvis':  
-        trans_array[frame-1][2] -= 1.9 # Needed for original Johan dance.
-        pbone.location = trans_array[frame-1].dot(rotation_matrix);
+    # Apply the movement to the dancer's whole body.
+    # Needs to be applyied to the root node: m_avg_Pelvis for robot/minecrat
+    if bone_name == 'm_avg_Pelvis':
+        trans_array[frame-1][2] -= 1.9 # Center of where I've been keeping the dancer
+        pbone.location = trans_array[frame-1].dot(rotation_matrix3)
         pbone.keyframe_insert('location', frame=frame)
-
+        # Hack to move SMPL guy
+        if 'm_avg_root' in armature.pose.bones: # Root node for the smpl models
+            #this does not seem to do anything.
+            #pbone = armature.pose.bones['m_avg_root']
+            #pbone.location = trans_array[frame-1].dot(rotation_matrix3)
+            #pbone.keyframe_insert('location', frame=frame)
+            #this is a total Hack; moves the whole dude
+            armature.location = trans_array[frame-1].dot(rotation_matrix6) - [3,0,0]
+            armature.keyframe_insert('location', frame=frame)
     return
 
 from SmplObject import SmplObjects
@@ -114,9 +154,10 @@ print("bone_names:", bone_names)
 poses_array = smplObjects.files[pkl_file]['smpl_poses']
 trans_array = smplObjects.files[pkl_file]['smpl_trans']
 
-armature = bpy.data.objects['smpl']  # Name of robot  #BOT!! smpl nate=Armature
+armature = bpy.data.objects[model_name]
 if (num_frames == 0 or num_frames > poses_array.shape[0]):
     num_frames = poses_array.shape[0]
+    start_frame= 0
 print("num_frames",num_frames)
                 
 for frame, pose_row in enumerate(poses_array[:num_frames], start=1):
@@ -131,12 +172,15 @@ for frame, pose_row in enumerate(poses_array[:num_frames], start=1):
 
 
 
+
 # Point Camera at the robot?
-character = bpy.data.objects["smpl"] #BOT!! smpl nate="Nathan"
+character = bpy.data.objects[model_name]
 camera = bpy.data.objects["Camera"]
 
 # Set the camera location to be some distance away from the character, e.g., 10 units along the Z-axis
+# For landscape: 
 camera.location = mathutils.Vector((-3, -7, 2))
+# For portrait: camera.location = mathutils.Vector((-3, -5, 3.5))
 
 # Calculate the direction vector from the camera to the character
 direction = character.location - camera.location
@@ -149,7 +193,7 @@ camera.rotation_euler = rotation_quat.to_euler()
 
 # Tilt the camera up a little
 from math import radians
-camera.rotation_euler.x += radians(5)
+camera.rotation_euler.x += radians(7.5)
 
 # Add a new Track To constraint; but it tracks to his feet, not middle.
 #track_to = camera.constraints.new(type='TRACK_TO')
@@ -183,7 +227,7 @@ background = nodes.new(type='ShaderNodeBackground')
 # Add Environment Texture node
 env_texture = nodes.new(type='ShaderNodeTexEnvironment')
 env_texture.image = img  # Link the loaded image to the texture node
-env_texture.projection = 'EQUIRECTANGULAR'  # Options: 'FLAT', 'EQUIRECTANGULAR', 'MIRROR_BALL'
+env_texture.projection = 'EQUIRECTANGULAR' 
 
 # Add Output node
 world_output = nodes.new(type='ShaderNodeOutputWorld')
@@ -199,6 +243,19 @@ bpy.context.view_layer.update()
 
 
 
+
+
+
+# Set the resolution for the render output
+# For a portrait format suitable for cell phones, 
+# the height (resolution_y) should be greater than the width (resolution_x)
+
+# Example: Setting the resolution to 1080x1920 for a full HD portrait format
+#bpy.context.scene.render.resolution_x = 1080
+#bpy.context.scene.render.resolution_y = 1920
+
+# Ensure the scale is set to 100% for full resolution
+#bpy.context.scene.render.resolution_percentage = 100
 
 
 
