@@ -3,8 +3,6 @@ import numpy as np
 import mathutils
 import math
 
-from scipy.spatial.transform import Rotation as R
-
 # TODO: 
 #  Make the minecraft textures nicer
 # Maybe do:
@@ -16,23 +14,51 @@ from scipy.spatial.transform import Rotation as R
 #  Get all these variables fixed
 #  Does the stick man really have a way to glue his feet to the floor?
 
+import argparse
+parser = argparse.ArgumentParser(description='Render the pkl dances')
+parser.add_argument('--movie', nargs='?', help='generate the movie at this filename')
+parser.add_argument('--dance', nargs='?', help='The dance_moves.pkl file in the dances dir')
+parser.add_argument('--model', nargs='?', help='The model model.fbx file in the models dir')
+# Later; background, 
+args = parser.parse_args()
+
 make_png_frames = True # False to make a mp4
 num_frames = 1 # 0 for all poses file
+output_filepath = "movies/"
+if args.movie is not None:
+    make_png_frames = False
+    num_frames = 0
+    output_filepath += args.movie + ".mp4"
+    print(f'Making movie at: {output_filepath}')
+else:
+    print('Making preview.')
 
 fbx_file = "models/ybot.fbx" # The EDGE robot
 fbx_file = "models/ynat.fbx" # The Nate model that needs rerigging
 fbx_file = "models/SMPL_Man.fbx"
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
+fbx_file = "models/ybot4-purple-samitransparent.fbx"
+if args.model is not None:
+    fbx_file = "models/" + args.model # needs to be fbx, but I ussually copy from ls
+    print('Model provided:',fbx_file)
+else:
+    print('No model provided; defaulting to:',fbx_file)
 
 model_name = 'Armature' # SMPL guy
 model_name = 'smpl' # Robot, Minecraft
 
 # Dance moves 
 pkl_file = 'test_StrawberryMafia-NotLockedp.pkl'
+if args.dance is not None:
+    pkl_file = "test_" + args.dance + ".pkl"
+    print('Dance provided:',pkl_file)
+else:
+    print('No dance file provided; defaulting to:',pkl_file)
 
 #background image
-image_path = 'backgrounds/Background.jpg'  # Replace with your image path
 image_path = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
+image_path = 'backgrounds/Background.jpg'  # Replace with your image path
+
 
 # Electronic music attribution: https://www.bensound.com
 # Pop Dance:
@@ -53,10 +79,10 @@ image_path = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image pat
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.object.select_by_type(type='MESH')
 bpy.ops.object.select_by_type(type='ARMATURE')
-#bpy.data.objects["Cube"].select_set(True)
+bpy.data.objects["Cube"].select_set(True)
 bpy.ops.object.delete()
 
-bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
+# bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
 
 # Load the FBX model
 bpy.ops.import_scene.fbx(filepath=fbx_file)
@@ -276,7 +302,7 @@ else:
     bpy.context.scene.render.image_settings.file_format = 'FFMPEG'
     bpy.context.scene.render.ffmpeg.format = 'MPEG4'
     bpy.context.scene.render.ffmpeg.codec = 'H264'
-    bpy.context.scene.render.filepath = "movies/output.mp4"
+    bpy.context.scene.render.filepath = output_filepath
 
 # Render the animation
 bpy.ops.render.render(animation=True)

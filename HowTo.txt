@@ -10,6 +10,7 @@ cd EDGE
 
 rm EDGE/custom_music/* 
 ffmpeg -i ../music/LovingCaliber-IAmFallingForYou.mp3 custom_music/LovingCaliber-IAmFallingForYou.wav
+# for i in *.mp3 ; do j=${i/.mp3/.wav} ; ffmpeg -i  $i $j ; done
 
 # I needed 15GB swap:
 sudo swapon /swapfile
@@ -47,3 +48,16 @@ python dance_robot.py && gwenview png_frames/frame_0001.png
 
 # Add music back to the video:
 ffmpeg -i music/LovingCaliber-IAmFallingForYou.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest AmeliaSkinMusic.mkv
+
+
+###################################
+# Recent experiments in scripting #
+###################################
+for DANCE in cyphil-2023-01-09-droogydub-haBC5O_0483 ; do
+  python dance_robot.py --dance ${DANCE} --movie ${DANCE}
+  ffmpeg -i ./EDGE/custom_music/${DANCE}.mp3 -i movies/${DANCE}.mp4 -c:v copy -c:a aac -strict experimental -shortest movies/${DANCE}.mkv
+done
+
+for MOVIE in *.mkv ; do
+  ffmpeg -i $MOVIE -vf "crop=1080:1080:420:0" -c:a copy cropped_$MOVIE
+done
