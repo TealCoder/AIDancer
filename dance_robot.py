@@ -38,13 +38,13 @@ fbx_file = "models/ynat.fbx" # The Nate model that needs rerigging
 fbx_file = "models/SMPL_Man.fbx"
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
 fbx_file = "models/ybot4-purple-samitransparent.fbx"
+fbx_file = "models/fiverr-anime-girl.fbx"
 if args.model is not None:
     fbx_file = "models/" + args.model # needs to be fbx, but I ussually copy from ls
     print('Model provided:',fbx_file)
 else:
     print('No model provided; defaulting to:',fbx_file)
 
-model_name = 'Armature' # SMPL guy
 model_name = 'smpl' # Robot, Minecraft
 
 # Dance moves 
@@ -56,8 +56,9 @@ else:
     print('No dance file provided; defaulting to:',pkl_file)
 
 #background image
-image_path = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
-image_path = 'backgrounds/Background.jpg'  # Replace with your image path
+background_img = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
+background_img = 'backgrounds/Background.jpg'  # Replace with your image path
+background_img = ""
 
 
 # Electronic music attribution: https://www.bensound.com
@@ -226,46 +227,90 @@ camera.rotation_euler.x += radians(7.5)
 #track_to.target = character #.pose.bones['m_avg_Head']
 
 
-
-
 ### Background Image
+if background_img != "":
+    cam = bpy.context.scene.camera
 
-# Load image
-img = bpy.data.images.load(image_path)
+    img = bpy.data.images.load(background_img)
+    cam.data.show_background_images = True
+    bg = cam.data.background_images.new()
+    bg.image = img
+    bpy.context.scene.render.film_transparent = True
 
-# Set environment texture
-world = bpy.context.scene.world
-if not world:
-    world = bpy.data.worlds.new("World")
-    bpy.context.scene.world = world
+    ### Composting
 
-# Use nodes
-world.use_nodes = True
-nodes = world.node_tree.nodes
+    #scene = bpy.context.scene
+    #nodetree = scene.node_tree
+    bpy.context.scene.use_nodes = True
+    tree = bpy.context.scene.node_tree
 
-# Clear existing nodes
-for node in nodes:
-    nodes.remove(node)
+    for every_node in tree.nodes:
+        tree.nodes.remove(every_node)
 
-# Add Background node
-background = nodes.new(type='ShaderNodeBackground')
+    RenderLayers_node = tree.nodes.new('CompositorNodeRLayers')   
+    RenderLayers_node.location = -300,300
 
-# Add Environment Texture node
-env_texture = nodes.new(type='ShaderNodeTexEnvironment')
-env_texture.image = img  # Link the loaded image to the texture node
-env_texture.projection = 'EQUIRECTANGULAR' 
+    comp_node = tree.nodes.new('CompositorNodeComposite')   
+    comp_node.location = 400,300
 
-# Add Output node
-world_output = nodes.new(type='ShaderNodeOutputWorld')
+    AplhaOver_node = tree.nodes.new(type="CompositorNodeAlphaOver")
+    AplhaOver_node.location = 150,450
 
-# Link nodes
-links = world.node_tree.links
-links.new(background.outputs['Background'], world_output.inputs['Surface'])
-links.new(env_texture.outputs['Color'], background.inputs['Color'])
+    Scale_node = tree.nodes.new(type="CompositorNodeScale")
+    bpy.data.scenes["Scene"].node_tree.nodes["Scale"].space = 'RENDER_SIZE'
+    Scale_node.location = -150,500
+
+    Image_node = tree.nodes.new(type="CompositorNodeImage")
+    Image_node.image = img  
+    Image_node.location = -550,500
+
+    links = tree.links
+    link1 = links.new(RenderLayers_node.outputs[0], AplhaOver_node.inputs[2])
+    link2 = links.new(AplhaOver_node.outputs[0], comp_node.inputs[0])
+    link3 = links.new(Scale_node.outputs[0], AplhaOver_node.inputs[1])
+    link4 = links.new(Image_node.outputs[0], Scale_node.inputs[0])
+
+### Spherical Background Image
+if False:
+
+    # Load image
+    img = bpy.data.images.load(background_img)
+
+    # Set environment texture
+    world = bpy.context.scene.world
+    if not world:
+        world = bpy.data.worlds.new("World")
+        bpy.context.scene.world = world
+
+    # Use nodes
+    world.use_nodes = True
+    nodes = world.node_tree.nodes
+
+    # Clear existing nodes
+    for node in nodes:
+        nodes.remove(node)
+
+    # Add Background node
+    background = nodes.new(type='ShaderNodeBackground')
+
+    # Add Environment Texture node
+    env_texture = nodes.new(type='ShaderNodeTexEnvironment')
+    env_texture.image = img  # Link the loaded image to the texture node
+    env_texture.projection = 'EQUIRECTANGULAR' 
+
+    # Add Output node
+    world_output = nodes.new(type='ShaderNodeOutputWorld')
+
+    # Link nodes
+    links = world.node_tree.links
+    links.new(background.outputs['Background'], world_output.inputs['Surface'])
+    links.new(env_texture.outputs['Color'], background.inputs['Color'])
 
 
-# Update the scene
-bpy.context.view_layer.update()
+    # Update the scene
+    bpy.context.view_layer.update()
+
+
 
 
 
@@ -304,8 +349,20 @@ else:
     bpy.context.scene.render.ffmpeg.codec = 'H264'
     bpy.context.scene.render.filepath = output_filepath
 
-# Render the animation
-bpy.ops.render.render(animation=True)
+# All this dev null stuff is to make blender be quiet when rendering
+import os
+import sys
+original_stdout_fd = sys.stdout.fileno()
+saved_stdout_fd = os.dup(original_stdout_fd)
+with open(os.devnull, 'w') as devnull:
+    #os.dup2(devnull.fileno(), original_stdout_fd) #uncomment to shut blender up
+    bpy.ops.render.render(animation=True) # Render the animation
+# Restore the original stdout
+os.dup2(saved_stdout_fd, original_stdout_fd)
+os.close(saved_stdout_fd)
+
+# Outside the block, print statements will work as usual
+print("This will be printed")
 
 
 print("num_frames",num_frames)
