@@ -6,13 +6,36 @@ import math
 # TODO: 
 #  Make the minecraft textures nicer
 # Maybe do:
-#  Make the Background nicer
 #  Execute Homer simpson and other minecraft things
 #  Copy this script and animate multiple people
 #     could we just export the animations and line them up next to eachother
 #     ( Not for the SMPL guy)
 #  Get all these variables fixed
 #  Does the stick man really have a way to glue his feet to the floor?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 import argparse
 parser = argparse.ArgumentParser(description='Render the pkl dances')
@@ -36,9 +59,9 @@ else:
 fbx_file = "models/ybot.fbx" # The EDGE robot
 fbx_file = "models/ynat.fbx" # The Nate model that needs rerigging
 fbx_file = "models/SMPL_Man.fbx"
+fbx_file = "models/fiverr-anime-girl.fbx"
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
 fbx_file = "models/ybot4-purple-samitransparent.fbx"
-fbx_file = "models/fiverr-anime-girl.fbx"
 if args.model is not None:
     fbx_file = "models/" + args.model # needs to be fbx, but I ussually copy from ls
     print('Model provided:',fbx_file)
@@ -56,9 +79,10 @@ else:
     print('No dance file provided; defaulting to:',pkl_file)
 
 #background image
-background_img = 'backgrounds/MineCraftBackgound.jpg'  # Replace with your image path
-background_img = 'backgrounds/Background.jpg'  # Replace with your image path
+background_img = 'backgrounds/Background.jpg'
+background_img = 'backgrounds/MineCraftBackgound.jpg'
 background_img = ""
+background_img = 'backgrounds/background-ryan-de-hamer-M94UCAMycqA-unsplash.jpg'
 
 
 # Electronic music attribution: https://www.bensound.com
@@ -90,8 +114,227 @@ bpy.ops.import_scene.fbx(filepath=fbx_file)
 
 
 
+# This is an attempted transfer of state from the robot armature to the chick
+source_armature_name = "smpl"
+target_armature_name = "skeleton"
+#source_armature = bpy.data.objects[source_armature_name]
+#target_armature = bpy.data.objects[target_armature_name]
+
+# Function to switch armature mode
+def switch_armature_mode(armature, mode):
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode=mode)
+
+    
+if False: # Trying to transfer motions
+
+    def hook_up_bones(source_bone_name,target_bone_name):
+        
+        # Ensure you're in Pose Mode
+        switch_armature_mode(target_armature,mode='POSE')
+        
+        # Get the pose bone from the target armature
+        target_pose_bone = target_armature.pose.bones[target_bone_name]
+        
+        # Remove all constraints from the bone
+        for constraint in target_pose_bone.constraints:
+            target_pose_bone.constraints.remove(constraint)
+        
+        # Add a Copy Transforms constraint to the target bone
+        constraint = target_pose_bone.constraints.new('COPY_TRANSFORMS')
+        constraint.name = "Copy Transforms from Source"
+        constraint.target = source_armature
+        constraint.subtarget = source_bone_name
+        
+        # Setting the spaces (Local to Local)
+        constraint.target_space = 'LOCAL'
+        constraint.owner_space = 'LOCAL'
+
+    # All of these are good; they all point the same direction on both things.
+    hook_up_bones("m_avg_Pelvis", "Pelvis")
+    hook_up_bones("m_avg_Spine1", "Spine1")
+    hook_up_bones("m_avg_Spine2", "Spine2")
+    hook_up_bones("m_avg_Spine3", "Spine3")
+    hook_up_bones("m_avg_Head", "Head")
+
+    # I ignore Hand_end, Head_end I don't think they are used. 
+    # L_Foot_end Doesn't do anything either.
+    def match_rolls(source_bone_name,target_bone_name):
+        # Get the edit bones
+        source_edit_bone = source_armature.data.edit_bones[source_bone_name]
+        target_edit_bone = target_armature.data.edit_bones[target_bone_name]
+        # Match the roll of the target bone to the source bone
+        target_edit_bone.roll = source_edit_bone.roll
+    # Switch both armatures to Edit Mode
+    switch_armature_mode(source_armature, 'EDIT')
+    switch_armature_mode(target_armature, 'EDIT')
+    match_rolls("m_avg_Pelvis", "Pelvis")
+    match_rolls("m_avg_Spine1", "Spine1")
+    match_rolls("m_avg_Spine2", "Spine2")
+    match_rolls("m_avg_Spine3", "Spine3")
+    match_rolls("m_avg_Head", "Head")
+    # Return both armatures to Object Mode
+    switch_armature_mode(source_armature, 'OBJECT')
+    switch_armature_mode(target_armature, 'OBJECT')
+
+if False:        
+    hook_up_bones("m_avg_L_Collar", "L_Collar")
+    hook_up_bones("m_avg_L_Shoulder", "L_Shoulder")
+    hook_up_bones("m_avg_L_Elbow", "L_Elbow")
+    hook_up_bones("m_avg_L_Wrist", "L_Wrist")
+    hook_up_bones("m_avg_L_Hand", "L_Hand")
+
+    hook_up_bones("m_avg_R_Collar", "R_Collar")
+    hook_up_bones("m_avg_R_Shoulder", "R_Shoulder")
+    hook_up_bones("m_avg_R_Elbow", "R_Elbow")
+    hook_up_bones("m_avg_R_Wrist", "R_Wrist")
+    hook_up_bones("m_avg_R_Hand", "R_Hand")
+
+    hook_up_bones("m_avg_R_Hip", "R_Hip")
+    hook_up_bones("m_avg_R_Knee", "R_Knee")
+    hook_up_bones("m_avg_R_Ankle", "R_Ankle")
+    hook_up_bones("m_avg_R_Foot", "R_Foot")
+
+    hook_up_bones("m_avg_L_Hip", "L_Hip")
+    hook_up_bones("m_avg_L_Knee", "L_Knee")
+    hook_up_bones("m_avg_L_Ankle", "L_Ankle")
+    hook_up_bones("m_avg_L_Foot", "L_Foot")
+    
+    match_rolls("m_avg_L_Collar", "L_Collar")
+    match_rolls("m_avg_L_Shoulder", "L_Shoulder")
+    match_rolls("m_avg_L_Elbow", "L_Elbow")
+    match_rolls("m_avg_L_Wrist", "L_Wrist")
+    match_rolls("m_avg_L_Hand", "L_Hand")
+
+    match_rolls("m_avg_R_Collar", "R_Collar")
+    match_rolls("m_avg_R_Shoulder", "R_Shoulder")
+    match_rolls("m_avg_R_Elbow", "R_Elbow")
+    match_rolls("m_avg_R_Wrist", "R_Wrist")
+    match_rolls("m_avg_R_Hand", "R_Hand")
+
+    match_rolls("m_avg_R_Hip", "R_Hip")
+    match_rolls("m_avg_R_Knee", "R_Knee")
+    match_rolls("m_avg_R_Ankle", "R_Ankle")
+    match_rolls("m_avg_R_Foot", "R_Foot")
+    match_rolls("m_avg_R_Foot_end", "R_Foot_end")
+
+    match_rolls("m_avg_L_Hip", "L_Hip")
+    match_rolls("m_avg_L_Knee", "L_Knee")
+    match_rolls("m_avg_L_Ankle", "L_Ankle")
+    match_rolls("m_avg_L_Foot", "L_Foot")
+    match_rolls("m_avg_L_Foot_end", "L_Foot_end")
+
+    match_rolls("m_avg_Pelvis", "Pelvis")
+    match_rolls("m_avg_Spine1", "Spine1")
+    match_rolls("m_avg_Spine2", "Spine2")
+    match_rolls("m_avg_Spine3", "Spine3")
+    match_rolls("m_avg_Head", "Head")
+
+# Trying drivers for the upper body
+if False:
+    # Specify names
+    source_armature_name = "smpl"
+    target_armature_name = "skeleton"
 
 
+    target_bone_names = ["R_Shoulder", "R_Elbow", "R_Wrist", "R_Hand", "R_Collar",
+                         "L_Shoulder", "L_Elbow", "L_Wrist", "L_Hand", "L_Collar"]
+
+    # Get the target armature
+    target_armature = bpy.data.objects[target_armature_name]
+
+    # Ensure in Pose Mode
+    bpy.context.view_layer.objects.active = target_armature
+    bpy.ops.object.mode_set(mode='POSE')
+
+    # Set each target bone's rotation mode to 'XYZ Euler'
+    for bone_name in target_bone_names:
+        bone = target_armature.pose.bones[bone_name]
+        bone.rotation_mode = 'XYZ'
+
+    def create_or_get_driver(armature, bone_name, data_path, index):
+        # Ensure the armature has animation data
+        if not armature.animation_data:
+            armature.animation_data_create()
+
+        # Check if the driver already exists
+        for fcurve in armature.animation_data.drivers:
+            if fcurve.data_path == data_path and fcurve.array_index == index:
+                return fcurve.driver
+
+        # Create a new driver
+        return armature.animation_data.drivers.new(data_path, index=index).driver
+
+    # Configuration for drivers
+    # Format: [(source_bone, target_bone, source_axis, target_axis), ...]
+    driver_config = [
+        ("m_avg_R_Shoulder", "R_Shoulder", 'ROT_X', 'ROT_Y', '-var'),
+        ("m_avg_R_Shoulder", "R_Shoulder", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_R_Shoulder", "R_Shoulder", 'ROT_Z', 'ROT_X', 'var'),
+        ("m_avg_R_Elbow", "R_Elbow", 'ROT_X', 'ROT_Y', '-var'),
+        ("m_avg_R_Elbow", "R_Elbow", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_R_Elbow", "R_Elbow", 'ROT_Z', 'ROT_X', 'var'),
+        ("m_avg_R_Wrist", "R_Wrist", 'ROT_X', 'ROT_Y', '-var'),
+        ("m_avg_R_Wrist", "R_Wrist", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_R_Wrist", "R_Wrist", 'ROT_Z', 'ROT_X', 'var'),
+        ("m_avg_R_Collar", "R_Collar", 'ROT_X', 'ROT_Y', '-var'),
+        ("m_avg_R_Collar", "R_Collar", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_R_Collar", "R_Collar", 'ROT_Z', 'ROT_X', 'var'),
+        ("m_avg_R_Hand", "R_Hand", 'ROT_X', 'ROT_Y', '-var'),
+        ("m_avg_R_Hand", "R_Hand", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_R_Hand", "R_Hand", 'ROT_Z', 'ROT_X', 'var'),
+        ("m_avg_L_Shoulder", "L_Shoulder", 'ROT_X', 'ROT_Y', 'var'),
+        ("m_avg_L_Shoulder", "L_Shoulder", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_L_Shoulder", "L_Shoulder", 'ROT_Z', 'ROT_X', '-var'),
+        ("m_avg_L_Elbow", "L_Elbow", 'ROT_X', 'ROT_Y', 'var'),
+        ("m_avg_L_Elbow", "L_Elbow", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_L_Elbow", "L_Elbow", 'ROT_Z', 'ROT_X', '-var'),
+        ("m_avg_L_Wrist", "L_Wrist", 'ROT_X', 'ROT_Y', 'var'),
+        ("m_avg_L_Wrist", "L_Wrist", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_L_Wrist", "L_Wrist", 'ROT_Z', 'ROT_X', '-var'),
+        ("m_avg_L_Collar", "L_Collar", 'ROT_X', 'ROT_Y', 'var'),
+        ("m_avg_L_Collar", "L_Collar", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_L_Collar", "L_Collar", 'ROT_Z', 'ROT_X', '-var'),
+        ("m_avg_L_Hand", "L_Hand", 'ROT_X', 'ROT_Y', 'var'),
+        ("m_avg_L_Hand", "L_Hand", 'ROT_Y', 'ROT_Z', '-var'),
+        ("m_avg_L_Hand", "L_Hand", 'ROT_Z', 'ROT_X', '-var'),
+        ]
+
+    # Get the source and target armature objects
+    source_armature = bpy.data.objects[source_armature_name]
+    target_armature = bpy.data.objects[target_armature_name]
+
+    # Axis mapping
+    axis_map = {'ROT_X': 0, 'ROT_Y': 1, 'ROT_Z': 2}
+
+    # Create drivers based on configuration
+    for src_bone, tgt_bone, src_axis, tgt_axis, rule in driver_config:
+        target_bone = target_armature.pose.bones[tgt_bone]
+        data_path = target_bone.path_from_id("rotation_euler")
+        index = axis_map[tgt_axis]
+
+        # Create or get the driver
+        driver = create_or_get_driver(target_armature, tgt_bone, data_path, index)
+
+        # Remove existing variables
+        while driver.variables:
+            driver.variables.remove(driver.variables[0])
+            
+
+
+        # Add a variable to the driver
+        var = driver.variables.new()
+        var.name = "var"
+        var.type = 'TRANSFORMS'
+        var.targets[0].id = source_armature
+        var.targets[0].bone_target = src_bone
+        var.targets[0].transform_type = src_axis
+        var.targets[0].transform_space = 'LOCAL_SPACE'
+
+        # Set the driver type to 'SCRIPTED'
+        driver.type = 'SCRIPTED'
+        # Set the driver expression (modify as needed)
+        driver.expression = rule
 
 
 
@@ -205,12 +448,17 @@ character = bpy.data.objects[model_name]
 camera = bpy.data.objects["Camera"]
 
 # Set the camera location to be some distance away from the character, e.g., 10 units along the Z-axis
-# For landscape: 
+# For landscape and two characters: 
 camera.location = mathutils.Vector((-3, -7, 2))
-# For portrait: camera.location = mathutils.Vector((-3, -5, 3.5))
+# For portrait: 
+#camera.location = mathutils.Vector((-3, -4, 2))
 
 # Calculate the direction vector from the camera to the character
 direction = character.location - camera.location
+
+# When there are two characters to keep track of:
+direction = mathutils.Vector((-3, 0, 0)) - camera.location
+
 # Calculate the rotation quaternion that points the camera's '-Z' axis toward the direction
 rotation_quat = direction.to_track_quat('-Z', 'Y')
 # Set the camera's rotation mode to 'XYZ' Euler to apply the rotation
@@ -220,7 +468,10 @@ camera.rotation_euler = rotation_quat.to_euler()
 
 # Tilt the camera up a little
 from math import radians
-camera.rotation_euler.x += radians(7.5)
+# For two characters in landscape: 
+camera.rotation_euler.x += radians(8)
+# For portrait: 
+#camera.rotation_euler.x += radians(12)
 
 # Add a new Track To constraint; but it tracks to his feet, not middle.
 #track_to = camera.constraints.new(type='TRACK_TO')
@@ -272,7 +523,6 @@ if background_img != "":
 
 ### Spherical Background Image
 if False:
-
     # Load image
     img = bpy.data.images.load(background_img)
 
@@ -323,6 +573,7 @@ if False:
 
 # Example: Setting the resolution to 1080x1920 for a full HD portrait format
 #bpy.context.scene.render.resolution_x = 1080
+#bpy.context.scene.render.resolution_y = 1080
 #bpy.context.scene.render.resolution_y = 1920
 
 # Ensure the scale is set to 100% for full resolution

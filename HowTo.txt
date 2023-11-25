@@ -54,7 +54,7 @@ ffmpeg -i music/LovingCaliber-IAmFallingForYou.mp3 -i movies/output.mp4 -c:v cop
 # Recent experiments in scripting #
 ###################################
 for DANCE in cyphil-2023-01-09-droogydub-haBC5O_0483 ; do
-  python dance_robot.py --dance ${DANCE} --movie ${DANCE}
+  python dance_robot.py --dance ${DANCE} --movie ${DANCE} --model ybot4-purple-samitransparent.fbx
   ffmpeg -i ./EDGE/custom_music/${DANCE}.mp3 -i movies/${DANCE}.mp4 -c:v copy -c:a aac -strict experimental -shortest movies/${DANCE}.mkv
 done
 
