@@ -3,6 +3,10 @@
 # then stripped the mp3 songs out:
 ffmpeg -i ~/Downloads/Loving\ Caliber\ -\ I\ Am\ Falling\ For\ You.mp4 -q:a 0 -map a music/LovingCaliber-IAmFallingForYou.mp3
 
+sudo apt install python-is-python3 python3-pip
+sudo apt install ffmpeg blender
+pip3 install bpy
+sudo apt-get install libsm6
 
 
 #First do stuff with the EDGE project
@@ -49,15 +53,29 @@ python dance_robot.py && gwenview png_frames/frame_0001.png
 # Add music back to the video:
 ffmpeg -i music/LovingCaliber-IAmFallingForYou.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest AmeliaSkinMusic.mkv
 
+# Greenscreen the videos.
+ffmpeg -i Background-ffmpeg.png -i movies/NoMoving.mp4   -filter_complex '[1:v]colorkey=0x3b3b3b:0.1:[ckout];[0:v][ckout]overlay[out]'   -map '[out]' out.mp4
 
 ###################################
 # Recent experiments in scripting #
 ###################################
 for DANCE in cyphil-2023-01-09-droogydub-haBC5O_0483 ; do
-  python dance_robot.py --dance ${DANCE} --movie ${DANCE} --model ybot4-purple-samitransparent.fbx
+  python dance_robot.py --dance ${DANCE} --movie ${DANCE}
   ffmpeg -i ./EDGE/custom_music/${DANCE}.mp3 -i movies/${DANCE}.mp4 -c:v copy -c:a aac -strict experimental -shortest movies/${DANCE}.mkv
 done
 
 for MOVIE in *.mkv ; do
   ffmpeg -i $MOVIE -vf "crop=1080:1080:420:0" -c:a copy cropped_$MOVIE
 done
+
+
+
+###################################
+# Old Notes I found               #
+###################################
+# Commands to make this project work:
+# cd ~/projects/paperDoll/EDGE/EDGE
+# ffmpeg -i ~/Downloads/house.mp3  custom_music/house.wav
+# python test.py --music_dir custom_music/ --save_motions
+# python dance_robot.py # needs ybot.fbx and SMPL_DanceMoves.pkl
+# ffmpeg -i ../../projects/paperDoll/EDGE/StrawberryMafia-NotLockedp.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest RobotButt.mkv
