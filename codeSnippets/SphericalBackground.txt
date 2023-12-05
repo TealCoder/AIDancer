@@ -1,0 +1,39 @@
+
+### Spherical Background Image (ugly but you can see him walk around).
+if False:
+    # Load image
+    img = bpy.data.images.load(background_img)
+
+    # Set environment texture
+    world = bpy.context.scene.world
+    if not world:
+        world = bpy.data.worlds.new("World")
+        bpy.context.scene.world = world
+
+    # Use nodes
+    world.use_nodes = True
+    nodes = world.node_tree.nodes
+
+    # Clear existing nodes
+    for node in nodes:
+        nodes.remove(node)
+
+    # Add Background node
+    background = nodes.new(type='ShaderNodeBackground')
+
+    # Add Environment Texture node
+    env_texture = nodes.new(type='ShaderNodeTexEnvironment')
+    env_texture.image = img  # Link the loaded image to the texture node
+    env_texture.projection = 'EQUIRECTANGULAR' 
+
+    # Add Output node
+    world_output = nodes.new(type='ShaderNodeOutputWorld')
+
+    # Link nodes
+    links = world.node_tree.links
+    links.new(background.outputs['Background'], world_output.inputs['Surface'])
+    links.new(env_texture.outputs['Color'], background.inputs['Color'])
+
+
+    # Update the scene
+    bpy.context.view_layer.update()

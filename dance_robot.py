@@ -26,16 +26,14 @@ num_frames = 1 # 0 for all poses file
 output_filepath = "movies/"
 if args.movie is not None:
     make_png_frames = False
-    num_frames = 900
+    num_frames = 300 # Default to a 10 second movie
     output_filepath += args.movie + ".mp4"
     print(f'Making movie at: {output_filepath}')
 else:
-    print('Making preview.')
+    print('Making preview frames in: png_frames/')
 
 fbx_file = "models/ybot.fbx" # The EDGE robot
-fbx_file = "models/ynat.fbx" # The Nate model that needs rerigging
 fbx_file = "models/SMPL_Man.fbx"
-fbx_file = "models/fiverr-anime-girl.fbx"
 fbx_file = "models/ybot4-purple-samitransparent.fbx"
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
 if args.model is not None:
@@ -55,10 +53,10 @@ else:
     print('No dance file provided; defaulting to:',pkl_file)
 
 #background image
-background_img = 'backgrounds/Background.jpg'
-background_img = 'backgrounds/MineCraftBackgound.jpg'
-background_img = 'backgrounds/background-ryan-de-hamer-M94UCAMycqA-unsplash.jpg'
-background_img = ""
+background_img = 'backgrounds/RedSpace.jpg'
+background_img = 'backgrounds/BlueSpace.png'
+background_img = 'CityScape.jpg'
+background_img = 'backgrounds/MineCraft.jpg'
 
 
 
@@ -182,11 +180,6 @@ for frame, pose_row in enumerate(poses_array[:num_frames], start=1):
                 
 
 
-
-
-
-
-
 # Point Camera at the robot
 character = bpy.data.objects[model_name]
 camera = bpy.data.objects["Camera"]
@@ -254,65 +247,29 @@ if background_img != "":
     link3 = links.new(Scale_node.outputs[0], AplhaOver_node.inputs[1])
     link4 = links.new(Image_node.outputs[0], Scale_node.inputs[0])
 
-### Spherical Background Image (ugly but you can see him walk around).
-if False:
-    # Load image
-    img = bpy.data.images.load(background_img)
-
-    # Set environment texture
-    world = bpy.context.scene.world
-    if not world:
-        world = bpy.data.worlds.new("World")
-        bpy.context.scene.world = world
-
-    # Use nodes
-    world.use_nodes = True
-    nodes = world.node_tree.nodes
-
-    # Clear existing nodes
-    for node in nodes:
-        nodes.remove(node)
-
-    # Add Background node
-    background = nodes.new(type='ShaderNodeBackground')
-
-    # Add Environment Texture node
-    env_texture = nodes.new(type='ShaderNodeTexEnvironment')
-    env_texture.image = img  # Link the loaded image to the texture node
-    env_texture.projection = 'EQUIRECTANGULAR' 
-
-    # Add Output node
-    world_output = nodes.new(type='ShaderNodeOutputWorld')
-
-    # Link nodes
-    links = world.node_tree.links
-    links.new(background.outputs['Background'], world_output.inputs['Surface'])
-    links.new(env_texture.outputs['Color'], background.inputs['Color'])
-
-
-    # Update the scene
-    bpy.context.view_layer.update()
-
-
-
-
-
-
 
 
 # Set the resolution for the render output
 
-# Example: Setting the resolution to 1080x1920 for a full HD portrait format
+# Setting the resolution to 1080x1920 for a full HD portrait format
 bpy.context.scene.render.resolution_x = 1080
 bpy.context.scene.render.resolution_y = 1920
+
+# Half HD portrait format
+bpy.context.scene.render.resolution_x = 540
+bpy.context.scene.render.resolution_y = 960
 
 # Ensure the scale is set to 100% for full resolution
 bpy.context.scene.render.resolution_percentage = 100
 
 
-
-
-
+### SAVE 
+# to be rendered somewhere else
+if False:
+    bpy.ops.file.pack_all()
+    file_path = "TestRender.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=file_path)
+    exit()
 
 
 ### RENDER

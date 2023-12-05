@@ -81,24 +81,8 @@ else:
 #background image
 background_img = 'backgrounds/Background.jpg'
 background_img = 'backgrounds/MineCraftBackgound.jpg'
-background_img = ""
 background_img = 'backgrounds/background-ryan-de-hamer-M94UCAMycqA-unsplash.jpg'
-
-
-# Electronic music attribution: https://www.bensound.com
-# Pop Dance:
-# Music by https://www.bensound.com
-# License code: PO4VLFJOF4KWUNVO
-# House:
-# Music I use: https://www.bensound.com
-# License code: 9DXQELJ45PG8XBQN
-
-# Commands to make this project work:
-# cd ~/projects/paperDoll/EDGE/EDGE
-# ffmpeg -i ~/Downloads/house.mp3  custom_music/house.wav
-# python test.py --music_dir custom_music/ --save_motions
-# python dance_robot.py # needs ybot.fbx and SMPL_DanceMoves.pkl
-# ffmpeg -i ../../projects/paperDoll/EDGE/StrawberryMafia-NotLockedp.mp3 -i movies/output.mp4 -c:v copy -c:a aac -strict experimental -shortest RobotButt.mkv
+background_img = ""
 
 # Clear all existing meshes and armatures
 bpy.ops.object.select_all(action='DESELECT')
