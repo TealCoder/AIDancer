@@ -1,0 +1,80 @@
+
+### Experiments in Reducing time to render
+# I have chats for these slightly more complicated settings:
+#    Switch to GPU Rendering
+#    Use the Render Layers
+# Set the rendering engine
+# Options are 'BLENDER_EEVEE', 'CYCLES', 'BLENDER_WORKBENCH'
+bpy.context.scene.render.engine = 'BLENDER_WORKBENCH'
+
+bpy.context.scene.display.shading.light = 'STUDIO'  # Choose 'STUDIO', 'FLAT', or 'MATCAP'
+bpy.context.scene.display.shading.color_type = 'TEXTURE'  # Use textures
+
+# Change shading mode to display textures
+#for area in bpy.context.screen.areas:
+#    if area.type == 'VIEW_3D':
+#        for space in area.spaces:
+#            if space.type == 'VIEW_3D':
+#                space.shading.type = 'Potatoe'  # Options are 'WIREFRAME', 'SOLID', 'MATERIAL', or 'RENDERED'
+
+# BLENDER_WORKBENCH is so fucking fase. Makes 2018 CPU like 2023 GPU, but removes Steves texture :-(
+#     Robots are friggen gorgious though. SMPL man also loses clothes; gotta be a way to get them back!
+# BLENDER_EEVEE is so fucking fase. Makes CPU like GPU, but removes Steves texture :-(
+# CYCLES seems to be the one we've been using, total overkill for our simple workload
+# interesting not: 
+# Reduce (adjust) the number of samples
+bpy.context.scene.cycles.samples = 1  # Set to your desired sample count
+# Tile size. For GPU bigger is better (256x256) for CPU smaller is better (16x16)
+#bpy.context.scene.render.tile_x = 64  # Set to your desired tile width
+#bpy.context.scene.render.tile_y = 64  # Set to your desired tile height
+# Same, attempt 2 di
+#bpy.context.preferences.addons['cycles'].preferences.compute_device_type = 'CPU' # or 'CUDA'
+#bpy.context.scene.cycles.device = 'CPU' # or 'GPU'
+#for device in bpy.context.preferences.addons['cycles'].preferences.get_devices():
+#    for sub_device in device:
+#        sub_device.tile_size = 16  # Set your desired tile size
+# Disable shodows (I mean if stage is not there)
+#bpy.context.scene.render.use_shadows = False
+# Iterate through all objects in the scene
+for obj in bpy.data.objects:
+    # Check if the object is a light source
+    if obj.type == 'LIGHT':
+        # Disable shadow casting for this light
+        obj.data.use_shadow = False
+# Adjust clamp valus. TODO WTF is this?
+bpy.context.scene.cycles.use_clamp_direct = True
+bpy.context.scene.cycles.clamp_direct = 1.0  # Set to your desired clamp value for direct light
+bpy.context.scene.cycles.use_clamp_indirect = True
+bpy.context.scene.cycles.clamp_indirect = 1.0  # Set to your desired clamp value for indirect light
+# Enable adaptive sampling. I think this automatically makes stuff faster over the render.
+bpy.context.scene.cycles.use_adaptive_sampling = True
+# Activate denoising. I think this fixes problems other things have caused
+bpy.context.scene.cycles.use_denoising = True
+# Disable ambient occlusion
+#bpy.context.scene.world.ao_settings.use_ambient_occlusion = False # might be under a different property
+# Activate Blender’s Persistence Data:
+bpy.context.scene.render.use_persistent_data = True
+# Decrease number of light bounces
+bpy.context.scene.cycles.max_bounces = 0  # Total maximum number of bounces
+bpy.context.scene.cycles.diffuse_bounces = 0  # Diffuse bounces
+bpy.context.scene.cycles.glossy_bounces = 0  # Glossy bounces
+bpy.context.scene.cycles.transmission_bounces = 0  # Transmission bounces
+bpy.context.scene.cycles.volume_bounces = 0  # Volume bounces
+# Currently on my laptop CPU WORKBENCH:
+#num_frames 900
+#real    2m8.325s
+#user    7m19.878s
+#sys     0m42.105s
+# Eevee:
+#num_frames 300
+#real    3m25.588s
+#user    2m10.482s
+#sys     0m7.198s
+
+
+Here's a couple more workbench settings suggested by chatGPT that don't work:
+
+# Turn off outline (cavity)
+bpy.context.scene.display.shading.cavity_type = 'NONE'
+# Disable anti-aliasing
+bpy.context.scene.display.shading.aa_samples = 0

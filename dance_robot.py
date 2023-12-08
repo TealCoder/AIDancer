@@ -32,9 +32,11 @@ if args.movie is not None:
 else:
     print('Making preview frames in: png_frames/')
 
-fbx_file = "models/ybot.fbx" # The EDGE robot
 fbx_file = "models/SMPL_Man.fbx"
 fbx_file = "models/ybot4-purple-samitransparent.fbx"
+fbx_file = "models/ybot.fbx" # The EDGE robot
+fbx_file = "models/ybot4-purple-samitransparent.fbx"
+fbx_file = "models/SMPL_Man.fbx"
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
 if args.model is not None:
     fbx_file = "models/" + args.model # needs to be fbx, but I ussually copy from ls
@@ -262,6 +264,21 @@ bpy.context.scene.render.resolution_y = 960
 # Ensure the scale is set to 100% for full resolution
 bpy.context.scene.render.resolution_percentage = 100
 
+
+### Experiments in Reducing time to render
+# I have chats for these slightly more complicated settings:
+#    Switch to GPU Rendering
+#    Use the Render Layers
+# Set the rendering engine
+# Options are 'BLENDER_EEVEE', 'CYCLES', 'BLENDER_WORKBENCH'
+bpy.context.scene.render.engine = 'BLENDER_WORKBENCH'
+
+# Flat: user    1m39.412s
+# Studio: user    1m38.236s
+# Matcap: user    1m39.717s
+# Note: STUDIO and MATCAP look good. FLAT makes him glow
+bpy.context.scene.display.shading.light = 'STUDIO'  # Choose 'STUDIO', 'FLAT', or 'MATCAP'
+bpy.context.scene.display.shading.color_type = 'TEXTURE'  # Use textures
 
 ### SAVE 
 # to be rendered somewhere else
