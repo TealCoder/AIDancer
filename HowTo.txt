@@ -56,6 +56,10 @@ ffmpeg -i music/LovingCaliber-IAmFallingForYou.mp3 -i movies/output.mp4 -c:v cop
 # Greenscreen the videos.
 ffmpeg -i Background-ffmpeg.png -i movies/NoMoving.mp4   -filter_complex '[1:v]colorkey=0x3b3b3b:0.1:[ckout];[0:v][ckout]overlay[out]'   -map '[out]' out.mp4
 
+# Scale up to full portrait and add music:
+ffmpeg -i input_video.mp4 -i input_audio.mp3 -vf "scale=1080:1920" -c:v libx264 -crf 23 -preset veryfast -c:a aac -strict experimental -b:a 192k -shortest output_video.mp4
+
+
 ###################################
 # Recent experiments in scripting #
 ###################################

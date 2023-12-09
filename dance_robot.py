@@ -1,7 +1,9 @@
-import bpy
-import numpy as np
-import mathutils
-import math
+#!/usr/bin/python
+import bpy # This is everything Blender.
+import numpy as np # np.array
+import mathutils # vector and more
+import math # radians()
+import os # softlink for skins
 
 # TODO: 
 #  Make the minecraft textures nicer
@@ -16,9 +18,10 @@ import math
 import argparse
 parser = argparse.ArgumentParser(description='Render the pkl dances')
 parser.add_argument('--movie', nargs='?', help='generate the movie at this filename')
-parser.add_argument('--dance', nargs='?', help='The dance_moves.pkl file in the dances dir')
-parser.add_argument('--model', nargs='?', help='The model model.fbx file in the models dir')
-# Later; background, 
+parser.add_argument('--dance', nargs='?', help='The test_<dance_moves>.pkl file in the dances dir')
+parser.add_argument('--model', nargs='?', help='The model <model.fbx> file in the models dir')
+parser.add_argument('--skin', nargs='?', help='The minecraft character\'s skin.')
+parser.add_argument('--background',nargs='?', help='The background picture.')
 args = parser.parse_args()
 
 make_png_frames = True # False to make a mp4
@@ -26,7 +29,7 @@ num_frames = 1 # 0 for all poses file
 output_filepath = "movies/"
 if args.movie is not None:
     make_png_frames = False
-    num_frames = 300 # Default to a 10 second movie
+    num_frames = 900 # Default to a 10 second movie
     output_filepath += args.movie + ".mp4"
     print(f'Making movie at: {output_filepath}')
 else:
@@ -44,6 +47,22 @@ if args.model is not None:
 else:
     print('No model provided; defaulting to:',fbx_file)
 
+skin = 'steve'
+if fbx_file == "models/minecraftDefault.fbx":
+    if args.skin is not None:
+        skin = args.skin
+        print('Skin provided:',skin)
+    else:
+        print('No skin provided; defaulting to:', skin)
+    target = 'skins/' + skin + '.png'
+    if not os.path.exists('models/'+target):
+        print(f"Error: Target models/'{target}' does not exist.")
+        exit(1)
+    link_name = 'models/steve.png'
+    if os.path.islink(link_name):
+        os.unlink(link_name)
+    os.symlink(target, link_name)
+
 model_name = 'smpl' # Robot, Minecraft
 
 # Dance moves 
@@ -57,10 +76,24 @@ else:
 #background image
 background_img = 'backgrounds/RedSpace.jpg'
 background_img = 'backgrounds/BlueSpace.png'
-background_img = 'CityScape.jpg'
+background_img = 'backgrounds/CityScape.jpg'
 background_img = 'backgrounds/MineCraft.jpg'
+if args.background is not None:
+    background_img = "backgrounds/" + args.background
+    print('Background provided:',pkl_file)
+else:
+    print('No backgroundprovided; defaulting to:',background_img)
 
-
+    
+# Verify files are there before we do any heavy processing
+missing_a_file = False
+important_files = [background_img, 'dances/'+pkl_file, fbx_file]
+for important_file in important_files:
+    if not os.path.exists(important_file):
+        print(f"Error: test '{important_file}' does not exist.")
+        missing_a_file = True
+if missing_a_file:
+    exit(1)
 
 
 # This brought the cube over as a stage; (cube is deleted in next block)
@@ -267,18 +300,15 @@ bpy.context.scene.render.resolution_percentage = 100
 
 ### Experiments in Reducing time to render
 # I have chats for these slightly more complicated settings:
-#    Switch to GPU Rendering
-#    Use the Render Layers
 # Set the rendering engine
 # Options are 'BLENDER_EEVEE', 'CYCLES', 'BLENDER_WORKBENCH'
 bpy.context.scene.render.engine = 'BLENDER_WORKBENCH'
-
+bpy.context.scene.display.shading.light = 'STUDIO'  # Choose 'STUDIO', 'FLAT', or 'MATCAP'
 # Flat: user    1m39.412s
 # Studio: user    1m38.236s
 # Matcap: user    1m39.717s
 # Note: STUDIO and MATCAP look good. FLAT makes him glow
-bpy.context.scene.display.shading.light = 'STUDIO'  # Choose 'STUDIO', 'FLAT', or 'MATCAP'
-bpy.context.scene.display.shading.color_type = 'TEXTURE'  # Use textures
+bpy.context.scene.display.shading.color_type = 'TEXTURE'  # Use textures (i.e. minecraft skins)
 
 ### SAVE 
 # to be rendered somewhere else
@@ -303,6 +333,7 @@ else:
     bpy.context.scene.render.ffmpeg.format = 'MPEG4'
     bpy.context.scene.render.ffmpeg.codec = 'H264'
     bpy.context.scene.render.filepath = output_filepath
+    bpy.context.scene.render.fps = 30
 
 # All this dev null stuff is to make blender be quiet when rendering
 import os
