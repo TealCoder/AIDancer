@@ -1,4 +1,13 @@
 #!/usr/bin/python
+
+import time
+# Initialize a dictionary to store checkpoints
+checkpoints = {}
+# Function to add a checkpoint
+def add_checkpoint(name):
+    checkpoints[name] = time.time()
+    
+add_checkpoint('Start')
 import bpy # This is everything Blender.
 import numpy as np # np.array
 import mathutils # vector and more
@@ -7,13 +16,11 @@ import os # softlink for skins
 
 # TODO: 
 #  Make the minecraft textures nicer
-# Nice to have:
-#  Execute Homer simpson and other minecraft things
-#  Copy this script and animate multiple people
-#     could we just export the animations and line them up next to eachother
-#     ( Not for the SMPL guy)
 #  Get all these variables fixed
 #  Does the stick man really have a way to glue his feet to the floor?
+
+
+add_checkpoint('Imports Complete')
 
 import argparse
 parser = argparse.ArgumentParser(description='Render the pkl dances')
@@ -47,8 +54,8 @@ if args.model is not None:
 else:
     print('No model provided; defaulting to:',fbx_file)
 
-skin = 'steve'
 if fbx_file == "models/minecraftDefault.fbx":
+    skin = 'steve'
     if args.skin is not None:
         skin = args.skin
         print('Skin provided:',skin)
@@ -95,6 +102,7 @@ for important_file in important_files:
 if missing_a_file:
     exit(1)
 
+add_checkpoint('Parsed Args; Verified Files')
 
 # This brought the cube over as a stage; (cube is deleted in next block)
 bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
@@ -110,6 +118,7 @@ bpy.ops.object.delete()
 # Load the FBX model
 bpy.ops.import_scene.fbx(filepath=fbx_file)
 
+add_checkpoint('FBX Model Loaded')
 
 
 # Attempts with offset math:
@@ -191,6 +200,8 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
             armature.keyframe_insert('location', frame=frame)
     return
 
+add_checkpoint('Prepared Animation Functions')
+
 from SmplObject import SmplObjects
 smplObjects = SmplObjects("dances")
 
@@ -203,15 +214,15 @@ if (num_frames == 0 or num_frames > poses_array.shape[0]):
     num_frames = poses_array.shape[0]
     start_frame= 0
     
-# Frequent Debugging Printouts
-#print("bone_names:", bone_names)
-#print("num_frames",num_frames)
-                
+add_checkpoint('imported SMPL')
+print('Creating animation.')
 for frame, pose_row in enumerate(poses_array[:num_frames], start=1):
     current_pose = pose_row.reshape(-1, 3)   
-    print("Doing frame",frame,"of",num_frames)
+    #print("Doing frame",frame,"of",num_frames)
     for i, bone_name in enumerate(bone_names):
         set_pose_from_rodrigues(armature, bone_name, current_pose[i], frame=frame)
+        
+add_checkpoint('Animated Model')
                 
 
 
@@ -319,6 +330,7 @@ if False:
     exit()
 
 
+
 ### RENDER
 
 bpy.context.scene.frame_start = 1
@@ -335,17 +347,28 @@ else:
     bpy.context.scene.render.filepath = output_filepath
     bpy.context.scene.render.fps = 30
 
+add_checkpoint('Configured Scene')
+
+print('Rendering animation.')
 # All this dev null stuff is to make blender be quiet when rendering
 import os
 import sys
 original_stdout_fd = sys.stdout.fileno()
 saved_stdout_fd = os.dup(original_stdout_fd)
 with open(os.devnull, 'w') as devnull:
-    #os.dup2(devnull.fileno(), original_stdout_fd) #uncomment to shut blender up
+    os.dup2(devnull.fileno(), original_stdout_fd) #uncomment to shut blender up
+    add_checkpoint('silenced output')
     bpy.ops.render.render(animation=True) # Render the animation
 # Restore the original stdout
 os.dup2(saved_stdout_fd, original_stdout_fd)
 os.close(saved_stdout_fd)
+add_checkpoint('Render Complete')
 
 
 print("num_frames",num_frames)
+# Calculate elapsed time for each checkpoint
+elapsed_times = {name: checkpoints[name] - checkpoints["Start"] for name in checkpoints}
+
+# Print out the checkpoints and their elapsed times
+for name, elapsed in elapsed_times.items():
+    print(f"Checkpoint '{name}': {elapsed:.2f} seconds since Start")
