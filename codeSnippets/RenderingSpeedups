@@ -78,3 +78,27 @@ Here's a couple more workbench settings suggested by chatGPT that don't work:
 bpy.context.scene.display.shading.cavity_type = 'NONE'
 # Disable anti-aliasing
 bpy.context.scene.display.shading.aa_samples = 0
+
+
+Here;s timings with workbench producing PNGs:
+SDD:
+Checkpoint 'silenced output': 4.97 seconds since Start
+Checkpoint 'Render Complete': 122.55 seconds since Start
+real    2m2.682s
+user    4m15.801s
+sys     0m5.748s
+Ramdisk:
+Checkpoint 'silenced output': 4.96 seconds since Start
+Checkpoint 'Render Complete': 107.71 seconds since Start
+real    1m47.831s
+user    3m48.706s
+sys     0m3.864s
+Ramdisk Amelia:
+Checkpoint 'silenced output': 5.00 seconds since Start
+Checkpoint 'Render Complete': 124.48 seconds since Start
+real    2m4.600s
+user    4m12.931s
+sys     0m4.342s
+
+
+
