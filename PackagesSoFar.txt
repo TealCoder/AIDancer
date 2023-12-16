@@ -1,3 +1,4 @@
+# These are the packages that were required to get EDGE running.
 
 # jukebox from pypi is the wrong package!
 pip install numpy torch
