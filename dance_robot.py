@@ -25,6 +25,7 @@ add_checkpoint('Imports Complete')
 import argparse
 parser = argparse.ArgumentParser(description='Render the pkl dances')
 parser.add_argument('--movie', nargs='?', help='generate the movie at this filename')
+parser.add_argument('--png', nargs='?', help='generate the movie\' png_frames at this filename')
 parser.add_argument('--dance', nargs='?', help='The test_<dance_moves>.pkl file in the dances dir')
 parser.add_argument('--model', nargs='?', help='The model <model.fbx> file in the models dir')
 parser.add_argument('--skin', nargs='?', help='The minecraft character\'s skin.')
@@ -34,11 +35,17 @@ args = parser.parse_args()
 make_png_frames = True # False to make a mp4
 num_frames = 1 # 0 for all poses file
 output_filepath = "movies/"
+png_dir="png_frames/"
 if args.movie is not None:
     make_png_frames = False
     num_frames = 900 # Default to a 10 second movie
     output_filepath += args.movie + ".mp4"
     print(f'Making movie at: {output_filepath}')
+elif args.png is not None:
+    make_png_frames = True
+    num_frames = 900 # Default to a 10 second movie
+    png_dir=png_dir+args.png+"/"
+    print(f'Making frames at: {output_filepath}')
 else:
     print('Making preview frames in: png_frames/')
 
@@ -356,7 +363,7 @@ bpy.context.scene.frame_end = num_frames
 if make_png_frames:
     # Set up render settings
     bpy.context.scene.render.image_settings.file_format = 'PNG'
-    bpy.context.scene.render.filepath = "png_frames/frame_"
+    bpy.context.scene.render.filepath = png_dir+"/frame_"
     bpy.context.scene.render.use_file_extension = True
 else:
     bpy.context.scene.render.image_settings.file_format = 'FFMPEG'
