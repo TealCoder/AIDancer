@@ -1,0 +1,88 @@
+Our options:
+0) containers:
+  price per video is known
+  videos all recieve same service tier
+  minus: gotta send the video around 
+1) A beefy server; serves 20 people making videos.
+  21st person starts making videos: boot new cloud server
+How do you measure cost?
+Easy because that's how my project is already set up.
+Lots of time spent idling, but
+  saves time sending data between containers
+  saves time spent booting containers
+  Would 19th and 20th user on each machine take awhile to get videos back?
+2) Beefy server runs the core processes:
+  Dance generation, .blend file creation and music re-adding would be done on beefy server
+  Rendering would be farmed off to containers
+
+  
+TODO:
+  How does EDGE script work? How fast for it to do one 30s generation?
+  Modify EDGE to wait for new files and trigger when one shows up.
+  Flask it?
+
+  
+Thought about client side rendering:
+1. Nobody has got blender working on wasm or webGPU or whaterver (something about the 3D libs it depends on aren't up yet).
+2. Probably could find or generate (minecraft is open source and java) a minecraft rendering thing, but 
+  a) would take me a work week to get smpl translated to the minecraft dude. and probably a couple days to find/generate the rig (a work week if I had to design it from scratch in webGL)
+  b) if we move away from blender we will never be able to animate other SMPL things: other 3D models if I ever get that working; the robot; personal avatars, etc. Also never know what else we might like to do in blender.
+  
+Thought about mp3s: They are the most annoying part, not only generating dances, but got to find video, figure out what downloaders will work for me today, strip out the music, then find the GPU. Do zoomers even know what an MP3 is or how to get ahold of one? Maybe we need yak oriented individuals to download from youtube for them. https://github.com/yt-dlp/yt-dlp ? Can they click a tic-tac movie and grab the music?
+
+Todo on flask app:
+  navigation bar: make movie | see movies | upload stuff
+  upload skins and backgrounds
+  currently running, try again later
+  
+  
+I've been fascinated on how to convert command line scripts to GUIs, especilly HTML GUIs you could control from anywhere by anyone, because my personal projects as well as professional projects are almost all commmand line scripts as the final project. ChatGPT mentioned flask as an easy way to set that up.
+
+On getting debian setup with a venviroment:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python3 -m pip install -r requirements.txt
+bpy (blender) does not seem to like current version of python 
+  sudo apt-install blender
+  downgrade to python3.10 and then python3.10 -m pip install bpy
+  python3.10 -m pip install bpy --no-cache-dir
+  
+  
+  
+Time on AWS $5 server:
+(venv) admin@ip-172-26-11-149:~/flask$ time python dance_robot.py --movie whatever
+Failed to open dir (No such file or directory): /run/user/1000/gvfs/
+Making movie at: movies/whatever.mp4
+No model provided; defaulting to: models/minecraftDefault.fbx
+No skin provided; defaulting to: steve
+No dance file provided; defaulting to: test_StrawberryMafia-NotLockedp.pkl
+No backgroundprovided; defaulting to: 
+FBX version: 7100
+Creating animation.
+Rendering animation.
+EGL Error (0x3001): EGL_NOT_INITIALIZED: EGL is not initialized, or could not be initialized, for the specified EGL display connection.
+
+Managed to successfully fallback to surfaceless EGL rendering!
+
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+EGL Error (0x3001): EGL_NOT_INITIALIZED: EGL is not initialized, or could not be initialized, for the specified EGL display connection.
+
+Managed to successfully fallback to surfaceless EGL rendering!
+
+num_frames 900
+Checkpoint 'Start': 0.00 seconds since Start
+Checkpoint 'Imports Complete': 0.61 seconds since Start
+Checkpoint 'Parsed Args; Verified Files': 0.61 seconds since Start
+Checkpoint 'FBX Model Loaded': 0.70 seconds since Start
+Checkpoint 'Prepared Animation Functions': 0.70 seconds since Start
+Checkpoint 'imported SMPL': 0.71 seconds since Start
+Checkpoint 'Animated Model': 7.25 seconds since Start
+Checkpoint 'Configured Scene': 7.25 seconds since Start
+Checkpoint 'silenced output': 7.25 seconds since Start
+Checkpoint 'Render Complete': 490.89 seconds since Start
+
+real    8m11.151s
+user    15m30.627s
+sys     0m5.084s
+
+  

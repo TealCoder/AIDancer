@@ -93,19 +93,23 @@ background_img = 'backgrounds/RedSpace.jpg'
 background_img = 'backgrounds/BlueSpace.png'
 background_img = 'backgrounds/CityScape.jpg'
 background_img = 'backgrounds/MineCraft.jpg'
+background_img = 'backgrounds/minecraft-lake.png'
+background_img = ''
 if args.background is not None:
     background_img = "backgrounds/" + args.background
-    print('Background provided:',pkl_file)
+    print('Background provided:',background_img)
 else:
     print('No backgroundprovided; defaulting to:',background_img)
 
     
 # Verify files are there before we do any heavy processing
 missing_a_file = False
-important_files = [background_img, 'dances/'+pkl_file, fbx_file]
+important_files = ['dances/'+pkl_file, fbx_file]
+if background_img != '':
+    important_files.append(background_img)
 for important_file in important_files:
     if not os.path.exists(important_file):
-        print(f"Error: test '{important_file}' does not exist.")
+        print(f"Error: file '{important_file}' does not exist.")
         missing_a_file = True
 if missing_a_file:
     exit(1)

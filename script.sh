@@ -11,7 +11,7 @@ NAME=${SKIN}_${BACKGROUND}_${DANCE}
 # This is where we render using Movies:
 echo "# Running Python Script"
 python3 dance_robot.py \
-  --movie $NAME \
+  --movie ${NAME}-nosound \
   --skin $SKIN \
   --dance $DANCE \
   --background ${BACKGROUND}.png
@@ -22,11 +22,11 @@ if [ $? -ne 0 ]; then
 fi
 
 echo Adding music and upscaling.
-ffmpeg -i movies/${NAME}.mp4 -i music/${DANCE}.mp3 \
+ffmpeg -i movies/${NAME}-nosound.mp4 -i music/${DANCE}.mp3 \
        -vf "scale=1080:1920" -c:v libx264 -crf 23 -preset veryfast -c:a aac \
        -strict experimental -b:a 192k -shortest \
        ${NAME}.mp4
-rm movies/${NAME}.mp4
+rm movies/${NAME}-nosound.mp4
 
 echo Done with ${NAME}.mp4
 
