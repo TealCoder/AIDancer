@@ -1,0 +1,104 @@
+EDGE timing on GD4N extra large:
+
+Might want to check if it still tries to download stuff, does take a moment sometimes, is it doing th conversion too?
+Computing features for input music
+Slicing custom_music/liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+Computing features for custom_music/liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+Importing jukebox and associated packages...
+Setting up the VQ-VAE...
+Downloading from azure
+Restored from /home/ec2-user/.cache/jukebox/models/5b/vqvae.pth.tar
+0: Loading vqvae in eval mode
+Setting up the top prior...
+Loading artist IDs from /home/ec2-user/EDGE/jukebox/data/ids/v2_artist_ids.txt
+Loading artist IDs from /home/ec2-user/EDGE/jukebox/data/ids/v2_genre_ids.txt
+Level:2, Cond downsample:None, Raw to tokens:128, Sample length:1048576
+0: Converting to fp16 params
+Downloading from azure
+Restored from /home/ec2-user/.cache/jukebox/models/5b/prior_level_2.pth.tar
+0: Loading prior in eval mode
+Loading the top prior weights into memory...
+
+
+
+
+Loading the top prior weights into memory...
+100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 872/872 [00:02<00:00, 386.51it/s]
+100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 669/669 [00:00<00:00, 20903.56it/s]
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 143/143 [04:07<00:00,  1.73s/it]
+Slicing custom_music/elvis-latest-flame-rmx-org.wav
+Computing features for custom_music/elvis-latest-flame-rmx-org.wav
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 96/96 [00:48<00:00,  1.98it/s]
+Slicing custom_music/ripped-cypress-beatles-joan-jet.wav
+Computing features for custom_music/ripped-cypress-beatles-joan-jet.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 699/699 [00:48<00:00, 14.44it/s]
+Slicing custom_music/cyphil-2023-01-09-droogydub-haBC5O_0483.wav
+Computing features for custom_music/cyphil-2023-01-09-droogydub-haBC5O_0483.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 282/282 [00:48<00:00,  5.82it/s]
+Slicing custom_music/full-metal-2023-01-09-droogydub-haBC5O_0479m.wav
+Computing features for custom_music/full-metal-2023-01-09-droogydub-haBC5O_0479m.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 113/113 [00:48<00:00,  2.33it/s]
+Slicing custom_music/30sec-liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+Computing features for custom_music/30sec-liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 11/11 [00:48<00:00,  4.41s/it]
+Model has 49464471 parameters
+NOT Generating dances
+Done
+
+real    8m39.512s
+user    4m45.554s
+sys     1m14.138s
+
+0: Loading prior in eval mode
+Loading the top prior weights into memory...
+100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 872/872 [00:02<00:00, 385.79it/s]
+100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 669/669 [00:00<00:00, 20608.03it/s]
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 143/143 [04:07<00:00,  1.73s/it]
+Slicing custom_music/elvis-latest-flame-rmx-org.wav
+Computing features for custom_music/elvis-latest-flame-rmx-org.wav
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 96/96 [00:48<00:00,  1.99it/s]
+Slicing custom_music/ripped-cypress-beatles-joan-jet.wav
+Computing features for custom_music/ripped-cypress-beatles-joan-jet.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 699/699 [00:48<00:00, 14.52it/s]
+Slicing custom_music/cyphil-2023-01-09-droogydub-haBC5O_0483.wav
+Computing features for custom_music/cyphil-2023-01-09-droogydub-haBC5O_0483.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 282/282 [00:48<00:00,  5.82it/s]
+Slicing custom_music/full-metal-2023-01-09-droogydub-haBC5O_0479m.wav
+Computing features for custom_music/full-metal-2023-01-09-droogydub-haBC5O_0479m.wav
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 113/113 [00:48<00:00,  2.33it/s]
+Slicing custom_music/30sec-liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+Computing features for custom_music/30sec-liquid-blue-2023-01-09-droogydub-haBC5O_0478m.wav
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 11/11 [00:48<00:00,  4.41s/it]
+Model has 49464471 parameters
+NOT Generating dances
+Done
+
+real    9m31.959s
+user    4m45.069s
+sys     1m14.203s
+
+Another run: 
+real    9m55.954s
+user    4m45.940s
+sys     1m13.434s
+
+And here's running my script (though it can't deal with the new steve.blend):
+Checkpoint 'Start': 0.00 seconds since Start
+Checkpoint 'Imports Complete': 0.35 seconds since Start
+Checkpoint 'Parsed Args; Verified Files': 0.36 seconds since Start
+Checkpoint 'FBX Model Loaded': 0.40 seconds since Start
+Checkpoint 'Prepared Animation Functions': 0.40 seconds since Start
+Checkpoint 'imported SMPL': 0.41 seconds since Start
+Checkpoint 'Animated Model': 4.94 seconds since Start
+Checkpoint 'Configured Scene': 4.96 seconds since Start
+Checkpoint 'silenced output': 4.96 seconds since Start
+Checkpoint 'Render Complete': 72.91 seconds since Start
+
+real    1m13.095s
+user    3m13.613s
+sys     0m9.964s
+FFMPEG:
+real    0m10.358s
+user    0m37.018s
+sys     0m0.498s
+

@@ -14,12 +14,6 @@ import mathutils # vector and more
 import math # radians()
 import os # softlink for skins
 
-# TODO: 
-#  Make the minecraft textures nicer
-#  Get all these variables fixed
-#  Does the stick man really have a way to glue his feet to the floor?
-
-
 add_checkpoint('Imports Complete')
 
 import argparse
@@ -33,17 +27,18 @@ parser.add_argument('--background',nargs='?', help='The background picture.')
 args = parser.parse_args()
 
 make_png_frames = True # False to make a mp4
+FPS = 24 # Should be 30 (only important for movies)
 num_frames = 1 # 0 for all poses file
 output_filepath = "movies/"
 png_dir="png_frames/"
 if args.movie is not None:
     make_png_frames = False
-    num_frames = 900 # Default to a 10 second movie
+    num_frames = 360 # Up to 900 at the moment
     output_filepath += args.movie + ".mp4"
     print(f'Making movie at: {output_filepath}')
 elif args.png is not None:
     make_png_frames = True
-    num_frames = 900 # Default to a 10 second movie
+    num_frames = 360
     png_dir=png_dir+args.png+"/"
     print(f'Making frames at: {output_filepath}')
 else:
@@ -95,6 +90,7 @@ background_img = 'backgrounds/CityScape.jpg'
 background_img = 'backgrounds/MineCraft.jpg'
 background_img = 'backgrounds/minecraft-lake.png'
 background_img = ''
+background_img = 'backgrounds/minecraft-lake.png'
 if args.background is not None:
     background_img = "backgrounds/" + args.background
     print('Background provided:',background_img)
@@ -318,6 +314,10 @@ bpy.context.scene.render.resolution_y = 1920
 bpy.context.scene.render.resolution_x = 540
 bpy.context.scene.render.resolution_y = 960
 
+# Quarter HD portrait format
+bpy.context.scene.render.resolution_x = 270
+bpy.context.scene.render.resolution_y = 480
+
 # Ensure the scale is set to 100% for full resolution
 bpy.context.scene.render.resolution_percentage = 100
 
@@ -334,14 +334,20 @@ bpy.context.scene.display.shading.light = 'FLAT'  # Choose 'STUDIO', 'FLAT', or 
 # Note: STUDIO and MATCAP look good. FLAT makes him glow
 bpy.context.scene.display.shading.color_type = 'TEXTURE'  # Use textures (i.e. minecraft skins)
 
-
-
-
-
+# More experiments; None of this makes significant difference
 shading = bpy.context.scene.display.shading
 shading.show_object_outline = False
 shading.use_scene_world_render = False
 shading.show_cavity = False
+shading.background_type = "VIEWPORT"
+shading.background_color = (0,1,0)
+shading.render_pass = "NORMAL"
+shading.show_backface_culling = True
+shading.show_shadows = False
+shading.show_specular_highlight = False
+shading.show_xray_wireframe = False
+shading.use_compositor = "DISABLED"
+shading.use_dof = False
 
 bpy.context.scene.render.use_simplify = True
 
@@ -374,7 +380,7 @@ else:
     bpy.context.scene.render.ffmpeg.format = 'MPEG4'
     bpy.context.scene.render.ffmpeg.codec = 'H264'
     bpy.context.scene.render.filepath = output_filepath
-    bpy.context.scene.render.fps = 30
+    bpy.context.scene.render.fps = FPS
 
 add_checkpoint('Configured Scene')
 

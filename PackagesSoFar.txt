@@ -3,7 +3,7 @@
 
 # jukebox from pypi is the wrong package!
 pip install numpy torch
-pip install tqdm librosa wandb accelerate matplotlib einops p_tqdm wget unidecode
+pip install numpy torch fire tqdm librosa wandb accelerate matplotlib einops p_tqdm wget unidecode fire
 pip install fire
 
 git clone https://github.com/Stanford-TML/EDGE.git
