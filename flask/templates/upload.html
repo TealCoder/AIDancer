@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies List</title>
+    <!-- Additional head content (e.g., CSS) goes here -->
+</head>
+<body>
+    <p align=center>
+      <a href='/'>Make Movies</a> | 
+      <a href='/movies'>See Movies</a> | 
+      Upload Stuff
+    </p>
+    <h1>Upload New Stuff</h1>
+    <hr>
+    <!-- Music Upload Form -->
+    <p>Upload Music: Not ready yet</p>
+    <form method="post" action="/upload-music" enctype="multipart/form-data">
+        <input type="file" name="Music" disabled>
+        <input type="submit" value="Upload" disabled>
+    </form>
+    <hr>
+    <!-- Background Upload Form -->
+    <p>Upload Backgrounds: Might Work!</p>
+    <form method="post" action="/upload-background" enctype="multipart/form-data">
+        <input type="file" name="Background">
+        <input type="submit" value="Upload">
+    </form>
+    <hr>
+    <!-- Skin Upload Form -->
+    <p>Upload Skins: : Not ready yet</p>
+    <form method="post" action="/upload-skin" enctype="multipart/form-data">
+        <input type="file" name="Skin" disabled>
+        <input type="submit" value="Upload" disabled>
+    </form>
+    <hr>
+</body>
+</html>

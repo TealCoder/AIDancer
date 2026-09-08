@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Script Output</title>
+</head>
+<body>
+    <p align=center>
+      <a href='/'>Make Movies</a> | 
+      <a href='/movies'>See Movies</a> | 
+      <a href="upload">Upload Stuff</a>
+    </p>
+    <h1>Making movie</h1>
+    <aside>Gimme 15 minutes...</aside>
+
+    <div id="output"></div>
+    <script>
+        var source = new EventSource("/stream");
+        source.onmessage = function(event) {
+            document.getElementById("output").innerHTML += event.data + "<br>";
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>AI Dance Bot (Minecraft)</title>
+    
+<style type="text/css">body
+    {margin:40px
+    auto;
+    max-width:650px;
+    line-height:1.6;
+    font-size:18px;
+    background: #EEE;
+    color:#444;padding:0
+    10px}
+    h1,h2,h3{line-height:1.2}
+</style>
+
+<body>
+    <p align=center>
+      Make Movies | 
+      <a href='/movies'>See Movies</a> | 
+      <a href="upload">Upload Stuff</a>
+    </p>
+    <h1>Make a Minecraft Dance</h1>
+    <asside>Choose music, background image and skin</aside>
+    <br><hr><br>
+    <form action="{{ url_for('submit') }}" method="post">
+        <h2>Step 1: Choose music:</h2>
+        <!-- Dynamic Selection Box for Music Files -->
+        <label for="selectionBox">Music:</label>
+        <select name="selectionBox" id="selectionBox">
+            {% for file in music_files %}
+            <option value="{{ file }}">{{ file }}</option>
+            {% endfor %}
+        </select>
+        <br><hr><br>
+
+        <h2>Step 2: Choose background:</h2>
+        <!-- Dynamic Radio Buttons for Backgrounds -->
+        {% for file in background_files %}
+        <div class="radio-option">
+            <input type="radio" id="bg_{{ file }}" name="radioGroup1" value="{{ file }}">
+            <label for="bg_{{ file }}">
+                <img src="{{ url_for('static', filename='previews/bg-' + file + '.png') }}" 
+                     alt="{{ file }}">
+                {{ file }}
+            </label>
+        </div>
+        {% endfor %}
+        <br><hr><br>
+
+        <h2>Step 3: Choose model's skin:</h2>
+        <!-- Dynamic Radio Buttons for Skins -->
+        {% for file in skin_files %}
+        <div class="radio-option">
+            <input type="radio" id="skin_{{ file }}" name="radioGroup2" value="{{ file }}">
+            <label for="skin_{{ file }}">
+                <img src="{{ url_for('static', filename='previews/skin-' + file + '.png') }}" alt="{{ file }}">
+                {{ file }}
+            </label>
+        </div>
+        {% endfor %}
+        <br><hr><br>
+    {% if script_running %}
+        <h2>Sorry, Busy. Come back later.</h2>
+        <input type="submit" value="Make Dance Movie" disabled>
+    {% else %}
+        <h2>Ready?</h2>
+        <input type="submit" value="Make Dance Movie">
+    {% endif %}
+    </form>
+</body>
+</html>
+

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies List</title>
+    <!-- Additional head content (e.g., CSS) goes here -->
+</head>
+<body>
+    <p align=center><a href='/'>Make Movies</a> | See Movies | <a href="upload">Upload Stuff</a></p>
+    <h1>Movie List</h1>
+    <ul>
+        {% for file in movie_files %}
+        
+        {% if 'nosound' in file %}
+            <li><p>In progress: <h3>{{ file }}</h3></p></li>
+        {% else %}
+        <li>
+            <h3>{{ file }}</h3>
+            <!-- View Movie -->
+            <video width="240" height="320" controls>
+                <source src="{{ url_for('static', filename='movies/' + file + '.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <br>
+            <!-- Download Movie -->
+            <a href="{{ url_for('static', filename='movies/' + file + '.mp4') }}" download="{{ file }}.mp4">Download</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</body>
+</html>
