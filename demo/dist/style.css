@@ -29,5 +29,4 @@ video { display: block; max-width: 100%; max-height: 75vh; background: #080a08; 
 dialog { width: min(25rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid #a7dd77; background: #272e28; }
 dialog::backdrop { background: rgb(0 0 0 / 70%); }
 dialog h2 { margin-top: 0; font-size: 1.2rem; }
-progress { width: 80%; }
-output { margin-left: .5rem; font-variant-numeric: tabular-nums; }
+progress { width: 100%; }

@@ -7,7 +7,6 @@ const driveLink = document.querySelector('#drive-link');
 const status = document.querySelector('#status');
 const dialog = document.querySelector('#generating');
 const progress = dialog.querySelector('progress');
-const percentage = dialog.querySelector('output');
 const makeMovie = form.querySelector('button');
 const ready = new Set(catalog.ready.map(combo => JSON.stringify(combo)));
 const initial = catalog.ready.find(combo => combo.join('/') === 'suitguy/red-space/house')
@@ -73,14 +72,12 @@ form.addEventListener('submit', event => {
   status.textContent = '';
   makeMovie.disabled = true;
   progress.value = 0;
-  percentage.value = '0%';
   dialog.showModal();
   const start = performance.now();
 
   function tick(now) {
     const complete = Math.min(100, Math.floor((now - start) / 30));
     progress.value = complete;
-    percentage.value = `${complete}%`;
     if (complete < 100) {
       requestAnimationFrame(tick);
       return;
@@ -101,6 +98,8 @@ form.addEventListener('submit', event => {
     makeMovie.disabled = false;
     makeMovie.focus({ preventScroll: true });
     status.textContent = 'Your dance movie is ready.';
+    const player = driveUrl ? drivePlayer : movie;
+    player.scrollIntoView({ block: 'center' });
   }
 
   requestAnimationFrame(tick);
