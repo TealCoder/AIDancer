@@ -13,6 +13,8 @@ import numpy as np # np.array
 import mathutils # vector and more
 import math # radians()
 import os # softlink for skins
+import sys
+from pathlib import Path
 
 # TODO: 
 #  Make the minecraft textures nicer
@@ -30,7 +32,9 @@ parser.add_argument('--dance', nargs='?', help='The test_<dance_moves>.pkl file 
 parser.add_argument('--model', nargs='?', help='The model <model.fbx> file in the models dir')
 parser.add_argument('--skin', nargs='?', help='The minecraft character\'s skin.')
 parser.add_argument('--background',nargs='?', help='The background picture.')
-args = parser.parse_args()
+parser.add_argument('--transparent-frames', type=Path, help='Write transparent PNG frames to this directory')
+parser.add_argument('--frames', type=int, help='Limit the number of frames for a test render')
+args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
 
 make_png_frames = True # False to make a mp4
 num_frames = 1 # 0 for all poses file
@@ -46,8 +50,16 @@ elif args.png is not None:
     num_frames = 900
     png_dir=png_dir+args.png+"/"
     print(f'Making frames at: {output_filepath}')
+elif args.transparent_frames is not None:
+    num_frames = 900
+    png_dir = str(args.transparent_frames)
+    args.transparent_frames.mkdir(parents=True, exist_ok=True)
 else:
     print('Making preview frames in: png_frames/')
+if args.frames is not None:
+    if args.frames < 1:
+        parser.error('--frames must be positive')
+    num_frames = args.frames
 
 fbx_file = "models/minecraftDefault.fbx" # Minecraft default loading steve.png
 if False: # Trying to load the blend file.
@@ -76,10 +88,7 @@ if fbx_file == "models/minecraftDefault.fbx":
     if not os.path.exists('models/'+target):
         print(f"Error: Target models/'{target}' does not exist.")
         exit(1)
-    link_name = 'models/steve.png'
-    if os.path.islink(link_name):
-        os.unlink(link_name)
-    os.symlink(target, link_name)
+    skin_texture = Path('models', target).resolve()
 
 model_name = 'smpl' # Robot, Minecraft
 
@@ -98,11 +107,15 @@ if args.background is not None:
     print('Background provided:',pkl_file)
 else:
     print('No backgroundprovided; defaulting to:',background_img)
+if args.transparent_frames is not None:
+    background_img = ''
 
     
 # Verify files are there before we do any heavy processing
 missing_a_file = False
-important_files = [background_img, 'dances/'+pkl_file, fbx_file]
+important_files = ['dances/'+pkl_file, fbx_file]
+if background_img:
+    important_files.append(background_img)
 for important_file in important_files:
     if not os.path.exists(important_file):
         print(f"Error: test '{important_file}' does not exist.")
@@ -114,6 +127,10 @@ add_checkpoint('Parsed Args; Verified Files')
 
 if True:
     bpy.ops.wm.open_mainfile(filepath="models/minecraft-avatar.blend")
+    for image in bpy.data.images:
+        if Path(image.filepath).name == 'steve.png':
+            image.filepath = str(skin_texture)
+            image.reload()
 else:
     # This brought the cube over as a stage; (cube is deleted in next block)
     bpy.data.objects["Cube"].location = mathutils.Vector((-3, 0, -1))
@@ -212,6 +229,7 @@ def set_pose_from_rodrigues(armature, bone_name, rodrigues, frame=1):
 
 add_checkpoint('Prepared Animation Functions')
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from SmplObject import SmplObjects
 smplObjects = SmplObjects("dances")
 
@@ -264,7 +282,7 @@ camera.rotation_euler.x += radians(10)
 if background_img != "":
     cam = bpy.context.scene.camera
 
-    img = bpy.data.images.load(background_img)
+    img = bpy.data.images.load(str(Path(background_img).resolve()))
     cam.data.show_background_images = True
     bg = cam.data.background_images.new()
     bg.image = img
@@ -305,6 +323,7 @@ if background_img != "":
         link4 = links.new(Image_node.outputs[0], Scale_node.inputs[0])
 else:
     # Try to render with a transparent background
+    bpy.context.scene.use_nodes = False
     bpy.context.scene.render.film_transparent = True
     bpy.context.scene.render.image_settings.color_mode = 'RGBA' # Transparency.
     # Set a background color in RGB (didn't work)
@@ -371,7 +390,7 @@ bpy.context.scene.frame_end = num_frames
 if make_png_frames:
     # Set up render settings
     bpy.context.scene.render.image_settings.file_format = 'PNG'
-    bpy.context.scene.render.filepath = png_dir+"/frame_"
+    bpy.context.scene.render.filepath = str(Path(png_dir).resolve() / 'frame_')
     bpy.context.scene.render.use_file_extension = True
 else:
     bpy.context.scene.render.image_settings.file_format = 'FFMPEG'

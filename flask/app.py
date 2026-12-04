@@ -1,10 +1,18 @@
-from flask import Flask, render_template, request, flash, Response
+from flask import Flask, abort, render_template, request, flash, Response, send_from_directory
 import subprocess, os, threading
 
 # Don't forget this little script to make previews of the skins:
 # mkdir skins ; for i in  models/skins/* ; do j=`echo $i | sed s/.png// | sed s#models/skins/##`; python dance_robot.py --skin $j; mv png_frames/frame_0001.png skins/$j.png ; done
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
+
+
+@app.route('/static/<path:filename>')
+def static(filename):
+    directory, _, asset = filename.partition('/')
+    if directory not in ('previews', 'movies'):
+        abort(404)
+    return send_from_directory(os.path.join(app.root_path, directory), asset)
 
 # GLOBAL VARIABLE!!!
 process = None

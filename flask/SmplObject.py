@@ -39,7 +39,7 @@ class SmplObjects(object):
 
         paths = sorted(glob.glob(os.path.join(read_path, "*.pkl")))
         for path in paths:
-            filename = path.split("/")[-1]
+            filename = os.path.basename(path)
             with open(path, "rb") as fp:
                 data = pickle.load(fp)
             self.files[filename] = {
