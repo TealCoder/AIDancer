@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make a Minecraft Dance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Make a Minecraft Dance</h1>
+    <form id="picker" hidden>
+      <fieldset>
+        <legend>Step 1. Choose music</legend>
+        <label for="song">Song</label>
+        <select id="song" name="song" required></select>
+      </fieldset>
+      <fieldset>
+        <legend>Step 2. Choose a background</legend>
+        <div class="choices" id="backgrounds"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Step 3. Choose a skin</legend>
+        <div class="choices skins" id="skins"></div>
+      </fieldset>
+      <section class="result" aria-label="Dance movie">
+        <button type="submit">Make Dance Movie</button>
+        <p id="status" role="status"></p>
+        <video id="movie" controls playsinline preload="metadata" aria-label="Generated dance movie" hidden></video>
+      </section>
+    </form>
+    <dialog id="generating" aria-labelledby="generating-title">
+      <h2 id="generating-title">Generating your dance movie…</h2>
+      <progress max="100" value="0" aria-label="Generation progress"></progress>
+      <output aria-hidden="true">0%</output>
+    </dialog>
+    <noscript>
+      <p>Turn on JavaScript to choose a song, background, and skin. You can still watch this sample.</p>
+      <video controls playsinline preload="none" aria-label="Sample dance movie"
+        src="movies/suitguy_red-space_house.mp4"></video>
+    </noscript>
+  </main>
+</body>
+</html>
