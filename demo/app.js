@@ -2,6 +2,8 @@ const catalog = window.danceCatalog;
 const form = document.querySelector('#picker');
 const song = document.querySelector('#song');
 const movie = document.querySelector('#movie');
+const drivePlayer = document.querySelector('#drive-player');
+const driveLink = document.querySelector('#drive-link');
 const status = document.querySelector('#status');
 const dialog = document.querySelector('#generating');
 const progress = dialog.querySelector('progress');
@@ -56,8 +58,13 @@ form.addEventListener('submit', event => {
 
   const selections = new FormData(form);
   const combo = ['skin', 'background', 'song'].map(field => selections.get(field));
+  const filename = `${combo.join('_')}.mp4`;
+  const driveUrl = catalog.driveMovies?.[filename];
   movie.pause();
   movie.hidden = true;
+  drivePlayer.hidden = true;
+  drivePlayer.removeAttribute('src');
+  driveLink.hidden = true;
   if (!ready.has(JSON.stringify(combo))) {
     status.textContent = 'This combination is still being prepared. Try another selection.';
     return;
@@ -79,8 +86,17 @@ form.addEventListener('submit', event => {
       return;
     }
 
-    movie.src = `movies/${encodeURIComponent(combo.join('_'))}.mp4`;
-    movie.hidden = false;
+    if (driveUrl) {
+      const preview = new URL(driveUrl);
+      preview.pathname = preview.pathname.replace(/\/view$/, '/preview');
+      drivePlayer.src = preview.href;
+      driveLink.href = driveUrl;
+      drivePlayer.hidden = false;
+      driveLink.hidden = false;
+    } else {
+      movie.src = `movies/${encodeURIComponent(filename)}`;
+      movie.hidden = false;
+    }
     dialog.close();
     makeMovie.disabled = false;
     makeMovie.focus({ preventScroll: true });

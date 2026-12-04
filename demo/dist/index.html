@@ -29,6 +29,8 @@
         <button type="submit">Make Dance Movie</button>
         <p id="status" role="status"></p>
         <video id="movie" controls playsinline preload="metadata" aria-label="Generated dance movie" hidden></video>
+        <iframe id="drive-player" title="Generated dance movie on Google Drive" allow="fullscreen" hidden></iframe>
+        <a id="drive-link" target="_blank" rel="noopener" hidden>Open in Google Drive</a>
       </section>
     </form>
     <dialog id="generating" aria-labelledby="generating-title">
@@ -38,8 +40,7 @@
     </dialog>
     <noscript>
       <p>Turn on JavaScript to choose a song, background, and skin. You can still watch this sample.</p>
-      <video controls playsinline preload="none" aria-label="Sample dance movie"
-        src="movies/suitguy_red-space_house.mp4"></video>
+      <a href="https://drive.google.com/file/d/1Vq5biYvq2hh2idMCmXGuR9gFWJc1GXP7/view?usp=drivesdk">Watch the sample in Google Drive</a>
     </noscript>
   </main>
 </body>

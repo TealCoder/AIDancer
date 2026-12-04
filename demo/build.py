@@ -1,13 +1,17 @@
 import argparse
+import csv
 from contextlib import contextmanager
+from html import escape
 import itertools
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 import time
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 
@@ -16,6 +20,8 @@ FLASK = HERE.parent / 'flask'
 DIST = HERE / 'dist'
 MOVIES = DIST / 'movies'
 WORK = HERE / '.work'
+DRIVE_MOVIES = HERE / 'drive-movies.json'
+SAMPLE_MOVIE = 'suitguy_red-space_house.mp4'
 DEFAULT_BLENDER = Path('C:/Program Files/Blender Foundation/Blender 4.0/blender.exe')
 
 
@@ -107,19 +113,66 @@ def import_saved(choices, ffmpeg):
                 retry_sharing_violation(staged.replace, MOVIES / source.name)
 
 
+def import_drive(export, choices):
+    expected = {movie_name(combo) for combo in combinations(choices)}
+    movies = {}
+    duplicates = set()
+    with export.open(encoding='utf-8-sig', newline='') as file:
+        rows = csv.DictReader(file, delimiter='\t')
+        for row in rows:
+            name = row['File Name']
+            if name not in expected:
+                continue
+            file_id = row['File ID']
+            url = urlsplit(row['URL'])
+            if (not re.fullmatch(r'[\w-]+', file_id, re.ASCII)
+                    or url.scheme != 'https' or url.netloc != 'drive.google.com'
+                    or url.path != f'/file/d/{file_id}/view'):
+                raise SystemExit(f'Invalid Drive link for {name}.')
+            if name in movies:
+                duplicates.add(name)
+                continue
+            movies[name] = url.geturl()
+    missing = sorted(expected - movies.keys())
+    if missing:
+        raise SystemExit('Missing Drive links for:\n' + '\n'.join(missing))
+    if len(movies) != len({urlsplit(url).path for url in movies.values()}):
+        raise SystemExit('A Drive file ID was assigned to more than one movie.')
+    DRIVE_MOVIES.write_text(json.dumps(movies, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    for name in sorted(duplicates):
+        print(f'Duplicate Drive filename, using first row: {name}')
+
+
+def drive_movies():
+    return json.loads(DRIVE_MOVIES.read_text(encoding='utf-8')) if DRIVE_MOVIES.is_file() else None
+
+
 def publish(choices):
     (DIST / 'previews').mkdir(parents=True, exist_ok=True)
     for path in previews(choices):
         shutil.copyfile(path, DIST / 'previews' / path.name)
-    for name in ['index.html', 'app.js', 'style.css']:
+    for name in ['app.js', 'style.css']:
         shutil.copyfile(HERE / name, DIST / name)
+    html = (HERE / 'index.html').read_text(encoding='utf-8')
+    movies = drive_movies()
+    if movies:
+        sample = escape(movies[SAMPLE_MOVIE], quote=True)
+        html = html.replace('<!-- sample movie -->', f'<a href="{sample}">Watch the sample in Google Drive</a>')
+    else:
+        html = html.replace('<!-- sample movie -->', f'<video controls playsinline preload="none" '
+                            f'aria-label="Sample dance movie" src="movies/{SAMPLE_MOVIE}"></video>')
+    (DIST / 'index.html').write_text(html, encoding='utf-8')
     update_catalog(choices)
 
 
 def update_catalog(choices):
-    ready = [combo for combo in combinations(choices) if available(combo)]
+    movies = drive_movies()
+    combos = combinations(choices)
+    ready = ([combo for combo in combos if movie_name(combo) in movies] if movies is not None
+             else [combo for combo in combos if available(combo)])
+    catalog = {**choices, 'ready': ready, 'driveMovies': movies}
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=WORK, delete=False) as file:
-        file.write('window.danceCatalog = ' + json.dumps({**choices, 'ready': ready}) + ';\n')
+        file.write('window.danceCatalog = ' + json.dumps(catalog) + ';\n')
     retry_sharing_violation(Path(file.name).replace, DIST / 'catalog.js')
     print(f'{len(ready)}/{len(combinations(choices))} videos available', flush=True)
 
@@ -200,10 +253,19 @@ def main():
     parser.add_argument('command', choices=['build', 'list', 'render', 'verify'])
     parser.add_argument('--ffmpeg', type=Path)
     parser.add_argument('--blender', type=Path)
+    parser.add_argument('--drive-export', type=Path, help='Import the Drive listing TSV before building')
     parser.add_argument('--skin', choices=choices['skins'])
     parser.add_argument('--song', choices=choices['songs'])
     parser.add_argument('--background', choices=choices['backgrounds'])
     args = parser.parse_args()
+    if args.drive_export is not None:
+        if args.command != 'build':
+            parser.error('--drive-export requires the build command')
+        import_drive(args.drive_export, choices)
+    if args.command == 'build' and DRIVE_MOVIES.is_file():
+        WORK.mkdir(exist_ok=True)
+        publish(choices)
+        return
     if args.command == 'list':
         missing = [movie_name(combo) for combo in combinations(choices) if not available(combo)]
         print('\n'.join(missing))

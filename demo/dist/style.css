@@ -22,7 +22,10 @@ select { display: block; width: min(100%, 32rem); margin-top: .4rem; padding: .6
 button { padding: .75rem 1.2rem; border: 0; background: #a7dd77; color: #172114; font-weight: 750; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
 video { display: block; max-width: 100%; max-height: 75vh; background: #080a08; }
+#drive-player { display: block; width: min(100%, 38rem); height: min(70vh, 38rem); border: 0; background: #080a08; }
+#drive-link { display: inline-block; margin-top: .5rem; color: #a7dd77; }
 [hidden] { display: none; }
+#drive-player[hidden], #drive-link[hidden] { display: none; }
 dialog { width: min(25rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid #a7dd77; background: #272e28; }
 dialog::backdrop { background: rgb(0 0 0 / 70%); }
 dialog h2 { margin-top: 0; font-size: 1.2rem; }
